@@ -1,6 +1,6 @@
 # Backend Patterns
 
-Go/Gin/Ent. Reference implementation: Department (`domain/department.go`, `repository/department_repository.go`, `usecase/department_usecase.go`, `api/controller/department_controller.go`).
+Go/Gin/Ent. Reference implementation: Role (`domain/role.go`, `repository/role_repository.go`, `usecase/role_usecase.go`, `api/controller/role_controller.go`).
 
 ## Domain (`domain/<resource>.go`)
 
@@ -24,13 +24,13 @@ Contracts first; everything else implements them.
 
 ## Repository
 
-- Struct holds `*ent.Client`; `NewXRepository(client)` returns the domain interface; conversion via package funcs like `entDepartmentToDomain`.
+- Struct holds `*ent.Client`; `NewXRepository(client)` returns the domain interface; conversion via package funcs like `entRoleToDomain`.
 - Not found: `ent.IsNotFound(err)` → domain sentinel (`ErrXNotFound`) on **every** single-row read/update, so callers can tell "absent" from "database failure". Unique violations: match the specific columns/index with `isUniqueConstraintOn` → `ErrXExists`, including write-time conflicts after prechecks; preserve unrelated constraint errors.
 - List: `filter.Paginate()` for offset/limit; count on a cloned query before applying them; sort with `ApplySorting(sortBy, order, fieldMap, defaultField)` (`repository/helpers.go`); `buildTree`/`mapSlice` for trees/conversion.
 - Update: set only non-nil pointer fields.
 - Wrap other errors `fmt.Errorf("...: %w", err)`.
 - Every Ent-backed repository query uses `clientFromContext(ctx, r.client)`, never bare `r.client`, so it joins a `UnitOfWork` transaction when one is in `ctx`. Writes that need a transaction use `withEntTransaction` / `WithAuthorizationTx`, not a hand-rolled `client.Tx`.
-- Lists that are a bounded, complete set (menus, departments) return everything and do not paginate.
+- Lists that are a bounded, complete set (menu trees) return everything and do not paginate.
 
 ## Usecase
 
@@ -51,7 +51,7 @@ Contracts first; everything else implements them.
 
 ## Controller
 
-- Struct holds the usecase (field names vary: `DepartmentUseCase`, `ResourceUsecase`, ...).
+- Struct holds the usecase (field names vary: `RoleUseCase`, `ResourceUsecase`, ...).
 - Parse filters with `controller.MustBindQuery(c, &filter)` and JSON with `controller.MustBindJSON(c, &req)`; both write 400 on failure. Use `c.Param("id")` for path parameters; `controller.BindQueryParams(c)` extracts bare pagination.
 - Identity from context: `c.GetString(constants.UserID)`, `c.GetBool(constants.IsAdmin)` (`internal/constants/custom_header.go`; set by `JwtAuthMiddleware`: `x-user-id`, `x-user-name`, `x-user-email`, `x-is-admin`, `x-user-roles`, `x-user-subject`).
 - Never write `c.JSON(status, RespError(err...))` for a usecase error. Call `controller.RespondError(c, err)` (`api/controller/errors.go`): it maps sentinel errors to a status via one table (`errorRules`) and turns anything unregistered into a generic 500 whose cause is only logged. **Adding a sentinel error = adding one row to `errorRules`.** Statuses: 200 ok · 201 create · 400 validation/bad state · 401 unauthenticated · 403 forbidden · 404 not found · 409 conflict · 423 locked · 500 other.

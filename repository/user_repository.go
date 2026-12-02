@@ -41,18 +41,17 @@ func derefString(s *string) string {
 
 func entUserToDomainUser(u *ent.User, withPassword bool) *domain.User {
 	domainUser := &domain.User{
-		ID:           u.ID,
-		Username:     u.Username,
-		Nickname:     u.Nickname,
-		Email:        derefString(u.Email),
-		Phone:        derefString(u.Phone),
-		Source:       string(u.Source),
-		Avatar:       u.Avatar,
-		IsAdmin:      u.IsAdmin,
-		Status:       entStatusToDomainStatus(u.Status),
-		DepartmentID: u.DepartmentID,
-		CreatedAt:    u.CreatedAt,
-		UpdatedAt:    u.UpdatedAt,
+		ID:        u.ID,
+		Username:  u.Username,
+		Nickname:  u.Nickname,
+		Email:     derefString(u.Email),
+		Phone:     derefString(u.Phone),
+		Source:    string(u.Source),
+		Avatar:    u.Avatar,
+		IsAdmin:   u.IsAdmin,
+		Status:    entStatusToDomainStatus(u.Status),
+		CreatedAt: u.CreatedAt,
+		UpdatedAt: u.UpdatedAt,
 	}
 	if withPassword {
 		domainUser.Password = derefString(u.Password)
@@ -67,10 +66,6 @@ func entUserToDomainUser(u *ent.User, withPassword bool) *domain.User {
 		if len(roleIDs) > 0 {
 			domainUser.IsActive = true
 		}
-	}
-
-	if u.Edges.Department != nil {
-		domainUser.DepartmentName = u.Edges.Department.Name
 	}
 
 	return domainUser
@@ -109,8 +104,7 @@ func (ur *entUserRepository) create(ctx context.Context, u *domain.User, roleIDs
 			SetAvatar(u.Avatar).
 			SetStatus(status).
 			SetNillableInvitedAt(u.InvitedAt).
-			SetNillableInvitedBy(&u.InvitedBy).
-			SetNillableDepartmentID(u.DepartmentID)
+			SetNillableInvitedBy(&u.InvitedBy)
 		if u.Source != "" {
 			createQuery = createQuery.SetSource(user.Source(u.Source))
 		}
@@ -182,9 +176,6 @@ func (ur *entUserRepository) Query(ctx context.Context, filter domain.UserQueryF
 	if filter.IsAdmin != nil {
 		predicates = append(predicates, user.IsAdmin(*filter.IsAdmin))
 	}
-	if filter.DepartmentID != "" {
-		predicates = append(predicates, user.DepartmentID(filter.DepartmentID))
-	}
 	baseQuery := clientFromContext(ctx, ur.client).User.Query().Where(predicates...)
 
 	total, err := baseQuery.Clone().Count(ctx)
@@ -209,7 +200,7 @@ func (ur *entUserRepository) Query(ctx context.Context, filter domain.UserQueryF
 	offset, limit := filter.Paginate()
 	query = query.Offset(offset).Limit(limit)
 
-	users, err := query.WithDepartment().All(ctx)
+	users, err := query.All(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("query users: %w", err)
 	}
@@ -235,7 +226,6 @@ func (ur *entUserRepository) GetByIdentifier(ctx context.Context, identifier str
 			user.SourceEQ(user.Source(constants.UserSourceLocal)),
 		)).
 		WithRoles().
-		WithDepartment().
 		First(ctx)
 
 	if err != nil {
@@ -253,7 +243,6 @@ func (ur *entUserRepository) GetByID(ctx context.Context, id string) (*domain.Us
 		Query().
 		Where(user.ID(id)).
 		WithRoles().
-		WithDepartment().
 		First(ctx)
 
 	if err != nil {
@@ -316,11 +305,6 @@ func (ur *entUserRepository) update(ctx context.Context, u *domain.User, roleIDs
 			updateQuery = updateQuery.ClearPhone()
 		} else {
 			updateQuery = updateQuery.SetPhone(u.Phone)
-		}
-		if u.DepartmentID != nil && *u.DepartmentID != "" {
-			updateQuery = updateQuery.SetDepartmentID(*u.DepartmentID)
-		} else {
-			updateQuery = updateQuery.ClearDepartmentID()
 		}
 		if u.Password != "" {
 			updateQuery = updateQuery.SetPassword(u.Password)

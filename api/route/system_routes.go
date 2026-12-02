@@ -57,34 +57,3 @@ func (pr *ProtectedRoutes) setupLoginLogManagement(systemGroup *gin.RouterGroup)
 	loginLogGroup.GET("", loginLogController.GetLoginLogs)
 	loginLogGroup.DELETE("", loginLogController.ClearLoginLogs)
 }
-
-func (pr *ProtectedRoutes) setupDictionaryManagement(systemGroup *gin.RouterGroup) {
-	dictGroup := systemGroup.Group("/dict")
-	dictController := pr.factory.CreateDictController()
-
-	dictGroup.GET("/types", dictController.GetDictTypes)
-	dictGroup.POST("/types", dictController.CreateDictType)
-	dictGroup.GET("/types/:id", dictController.GetDictType)
-	dictGroup.PUT("/types/:id", dictController.UpdateDictType)
-	dictGroup.DELETE("/types/:id", dictController.DeleteDictType)
-
-	dictGroup.GET("/items", dictController.GetDictItems)
-	dictGroup.POST("/items", dictController.CreateDictItem)
-	dictGroup.GET("/items/:id", dictController.GetDictItem)
-	dictGroup.PUT("/items/:id", dictController.UpdateDictItem)
-	dictGroup.DELETE("/items/:id", dictController.DeleteDictItem)
-
-	dictGroup.GET("/types/code/:code/items", dictController.GetDictItemsByTypeCode)
-}
-
-func (pr *ProtectedRoutes) setupDepartmentManagement(systemGroup *gin.RouterGroup) {
-	deptGroup := systemGroup.Group("/department")
-	deptController := pr.factory.CreateDepartmentController()
-
-	deptGroup.GET("", deptController.GetDepartmentList)
-	deptGroup.GET("/tree", deptController.GetDepartmentTree)
-	deptGroup.POST("", deptController.CreateDepartment)
-	deptGroup.GET("/:id", deptController.GetDepartment)
-	deptGroup.PUT("/:id", deptController.UpdateDepartment)
-	deptGroup.DELETE("/:id", deptController.DeleteDepartment)
-}

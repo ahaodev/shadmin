@@ -176,14 +176,12 @@ func TestEnsureViewerRoleHasOnlyReadOnlyPageMenus(t *testing.T) {
 		t.Fatalf("ensure authorization state: %v", err)
 	}
 
-	dictID := "GET:/api/v1/system/dict/types"
-	postID := "POST:/api/v1/system/dict/types"
+	postID := "POST:/api/v1/system/user"
 	userID := "GET:/api/v1/system/user"
 	roleID := "GET:/api/v1/system/role"
 	apiResourceID := "GET:/api/v1/system/api-resources"
 	for _, resource := range []struct{ id, method, path string }{
-		{dictID, "GET", "/api/v1/system/dict/types"},
-		{postID, "POST", "/api/v1/system/dict/types"},
+		{postID, "POST", "/api/v1/system/user"},
 		{userID, "GET", "/api/v1/system/user"},
 		{roleID, "GET", "/api/v1/system/role"},
 		{apiResourceID, "GET", "/api/v1/system/api-resources"},
@@ -198,17 +196,6 @@ func TestEnsureViewerRoleHasOnlyReadOnlyPageMenus(t *testing.T) {
 		}
 	}
 
-	dictMenu, err := client.Menu.Create().
-		SetName("字典管理").
-		SetPath("/system/dict").
-		SetType("menu").
-		SetVisible("show").
-		SetStatus(constants.StatusActive).
-		AddAPIResourceIDs(dictID).
-		Save(ctx)
-	if err != nil {
-		t.Fatalf("create dictionary page menu: %v", err)
-	}
 	userMenu, err := client.Menu.Create().
 		SetName("用户管理").
 		SetPath("/system/user").
@@ -243,15 +230,15 @@ func TestEnsureViewerRoleHasOnlyReadOnlyPageMenus(t *testing.T) {
 		t.Fatalf("create API resource page menu: %v", err)
 	}
 	buttonMenu, err := client.Menu.Create().
-		SetName("创建字典").
-		SetParentID(dictMenu.ID).
+		SetName("创建用户").
+		SetParentID(userMenu.ID).
 		SetType("button").
 		SetVisible("show").
 		SetStatus(constants.StatusActive).
 		AddAPIResourceIDs(postID).
 		Save(ctx)
 	if err != nil {
-		t.Fatalf("create dictionary action menu: %v", err)
+		t.Fatalf("create user action menu: %v", err)
 	}
 
 	if err := ensureViewerRole(ctx, client); err != nil {
@@ -268,13 +255,12 @@ func TestEnsureViewerRoleHasOnlyReadOnlyPageMenus(t *testing.T) {
 		t.Fatalf("viewer role = system:%v status:%q, want system and active", viewerRole.IsSystem, viewerRole.Status)
 	}
 	wantMenuIDs := map[string]struct{}{
-		dictMenu.ID:        {},
 		apiResourceMenu.ID: {},
 		roleMenu.ID:        {},
 		userMenu.ID:        {},
 	}
 	if len(viewerRole.Edges.Menus) != len(wantMenuIDs) {
-		t.Fatalf("viewer menu IDs = %v, want dictionary and API resource menus", menuIDs(viewerRole.Edges.Menus))
+		t.Fatalf("viewer menu IDs = %v, want read-only page menus", menuIDs(viewerRole.Edges.Menus))
 	}
 	for _, menu := range viewerRole.Edges.Menus {
 		if _, ok := wantMenuIDs[menu.ID]; !ok {
@@ -311,7 +297,7 @@ func TestEnsureViewerRoleHasOnlyReadOnlyPageMenus(t *testing.T) {
 		t.Fatalf("reload viewer role: %v", err)
 	}
 	if len(viewerRole.Edges.Menus) != len(wantMenuIDs) {
-		t.Fatalf("repaired viewer menu IDs = %v, want dictionary and API resource menus", menuIDs(viewerRole.Edges.Menus))
+		t.Fatalf("repaired viewer menu IDs = %v, want read-only page menus", menuIDs(viewerRole.Edges.Menus))
 	}
 	for _, menu := range viewerRole.Edges.Menus {
 		if _, ok := wantMenuIDs[menu.ID]; !ok {

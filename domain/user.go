@@ -26,34 +26,31 @@ func ValidateNewPassword(password string) error {
 }
 
 type User struct {
-	ID             string     `json:"id"`
-	Username       string     `json:"username"`
-	Nickname       string     `json:"nickname"`
-	Email          string     `json:"email"`
-	Phone          string     `json:"phone,omitempty"`
-	Password       string     `json:"-"`
-	Source         string     `json:"source,omitempty"`
-	Avatar         string     `json:"avatar,omitempty"`
-	IsAdmin        bool       `json:"is_admin,omitempty"`
-	Status         string     `json:"status"` // active, inactive, invited, suspended
-	Roles          []string   `json:"role,omitempty"`
-	IsActive       bool       `json:"is_active,omitempty"`
-	DepartmentID   *string    `json:"department_id,omitempty"`
-	DepartmentName string     `json:"department_name,omitempty"`
-	CreatedAt      time.Time  `json:"created_at"`
-	UpdatedAt      time.Time  `json:"updated_at"`
-	InvitedAt      *time.Time `json:"invited_at,omitempty"`
-	InvitedBy      string     `json:"invited_by,omitempty"`
+	ID        string     `json:"id"`
+	Username  string     `json:"username"`
+	Nickname  string     `json:"nickname"`
+	Email     string     `json:"email"`
+	Phone     string     `json:"phone,omitempty"`
+	Password  string     `json:"-"`
+	Source    string     `json:"source,omitempty"`
+	Avatar    string     `json:"avatar,omitempty"`
+	IsAdmin   bool       `json:"is_admin,omitempty"`
+	Status    string     `json:"status"` // active, inactive, invited, suspended
+	Roles     []string   `json:"role,omitempty"`
+	IsActive  bool       `json:"is_active,omitempty"`
+	CreatedAt time.Time  `json:"created_at"`
+	UpdatedAt time.Time  `json:"updated_at"`
+	InvitedAt *time.Time `json:"invited_at,omitempty"`
+	InvitedBy string     `json:"invited_by,omitempty"`
 }
 
 type CreateUserRequest struct {
-	Username     string   `json:"username" binding:"required"`
-	Email        string   `json:"email" binding:"required,email"`
-	Phone        string   `json:"phone,omitempty"`
-	Password     string   `json:"password" binding:"required"`
-	Status       string   `json:"status,omitempty"` // active, inactive, invited, suspended
-	RoleIDs      []string `json:"role_ids,omitempty"`
-	DepartmentID *string  `json:"department_id,omitempty"`
+	Username string   `json:"username" binding:"required"`
+	Email    string   `json:"email" binding:"required,email"`
+	Phone    string   `json:"phone,omitempty"`
+	Password string   `json:"password" binding:"required"`
+	Status   string   `json:"status,omitempty"` // active, inactive, invited, suspended
+	RoleIDs  []string `json:"role_ids,omitempty"`
 }
 
 type InviteUserRequest struct {
@@ -63,14 +60,13 @@ type InviteUserRequest struct {
 }
 
 type UserUpdateRequest struct {
-	Username     *string  `json:"username,omitempty"`
-	Email        *string  `json:"email,omitempty"`
-	Phone        *string  `json:"phone,omitempty"`
-	Password     *string  `json:"password,omitempty"`
-	Status       *string  `json:"status,omitempty"`
-	Avatar       *string  `json:"avatar,omitempty"`
-	RoleIDs      []string `json:"role_ids,omitempty"`
-	DepartmentID *string  `json:"department_id,omitempty"`
+	Username *string  `json:"username,omitempty"`
+	Email    *string  `json:"email,omitempty"`
+	Phone    *string  `json:"phone,omitempty"`
+	Password *string  `json:"password,omitempty"`
+	Status   *string  `json:"status,omitempty"`
+	Avatar   *string  `json:"avatar,omitempty"`
+	RoleIDs  []string `json:"role_ids,omitempty"`
 }
 
 type UserPagedResult = PagedResult[*User]
@@ -83,7 +79,6 @@ type UserQueryFilter struct {
 	Keyword      string `json:"keyword,omitempty"` // 模糊匹配 username / nickname / email
 	IsAdmin      *bool  `json:"is_admin,omitempty"`
 	IncludeRoles bool   `json:"include_roles,omitempty"`
-	DepartmentID string `json:"department_id,omitempty" form:"department_id"`
 	QueryParams
 }
 

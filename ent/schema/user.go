@@ -60,10 +60,6 @@ func (User) Fields() []ent.Field {
 			MaxLen(255).
 			Optional().
 			Comment("用户头像；第三方登录头像在登录时同步写入此列（user_identity 为纯关联表，不存资料）"),
-		field.String("department_id").
-			Optional().
-			Nillable().
-			Comment("所属部门ID"),
 		field.String("password").
 			Sensitive().
 			Optional().
@@ -84,10 +80,6 @@ func (User) Fields() []ent.Field {
 func (User) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("roles", Role.Type).Comment("用户角色关系"),
-		edge.From("department", Department.Type).
-			Ref("users").
-			Field("department_id").
-			Unique(),
 		edge.To("identity_accounts", UserIdentity.Type).Comment("用户关联的第三方身份"),
 		edge.To("invitations", UserInvitation.Type).Comment("用户邀请记录"),
 	}

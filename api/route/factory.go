@@ -71,11 +71,3 @@ func (f *ControllerFactory) CreateLoginLogController() *controller.LoginLogContr
 func (f *ControllerFactory) CreateHealthController() *controller.HealthController {
 	return &controller.HealthController{}
 }
-
-func (f *ControllerFactory) CreateDictController() *controller.DictController {
-	return &controller.DictController{DictUseCase: f.uc.Dict}
-}
-
-func (f *ControllerFactory) CreateDepartmentController() *controller.DepartmentController {
-	return &controller.DepartmentController{DepartmentUseCase: f.uc.Department}
-}

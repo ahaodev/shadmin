@@ -22,8 +22,6 @@ type Usecases struct {
 	Menu           domain.MenuUseCase
 	ApiResource    domain.ApiResourceUseCase
 	LoginLog       domain.LoginLogUseCase
-	Dict           domain.DictUseCase
-	Department     domain.DepartmentUseCase
 }
 
 // newUsecases 在基础设施就绪后统一装配 repository → usecase。
@@ -86,7 +84,5 @@ func newUsecases(app *Application) *Usecases {
 		Menu:        usecase.NewMenuUsecase(menuRepo, timeout),
 		ApiResource: usecase.NewApiResourceUsecase(repository.NewApiResourceRepository(db), timeout),
 		LoginLog:    loginLog,
-		Dict:        usecase.NewDictUsecase(repository.NewDictRepository(db), timeout),
-		Department:  usecase.NewDepartmentUsecase(repository.NewDepartmentRepository(db), timeout),
 	}
 }

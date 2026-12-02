@@ -70,6 +70,4 @@ func (pr *ProtectedRoutes) setupSystemRoutes(router *gin.RouterGroup, app *boots
 	pr.setupMenuManagement(systemGroup)
 	pr.setupApiResourceManagement(systemGroup)
 	pr.setupLoginLogManagement(systemGroup)
-	pr.setupDictionaryManagement(systemGroup)
-	pr.setupDepartmentManagement(systemGroup)
 }

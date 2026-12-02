@@ -82,6 +82,20 @@ For an upgrade:
 3. Start the new version to apply automatic migrations, or run `-migrate` before startup if automatic migration is disabled.
 4. Verify health, login and role access. A binary rollback does not reverse database changes.
 
+### Removing departments and dictionaries
+
+For an existing database with these modules, stop all instances and apply the one-time SQL script for [SQLite](../../migrations/sqlite/20261202_remove_departments_and_dictionary.sql), [PostgreSQL](../../migrations/postgres/20261202_remove_departments_and_dictionary.sql), or [MySQL](../../migrations/mysql/20261202_remove_departments_and_dictionary.sql) before starting the new version. The scripts permanently remove department and dictionary data, user department assignments, and the retired menus and button grants. Fresh installations skip this step.
+
+Run the script from the repository root using the client for the configured database. Replace the database name and supply the same connection settings as Shadmin.
+
+```bash
+sqlite3 -bail .database/data.db < migrations/sqlite/20261202_remove_departments_and_dictionary.sql
+psql -v ON_ERROR_STOP=1 -d shadmin -f migrations/postgres/20261202_remove_departments_and_dictionary.sql
+mysql --database=shadmin < migrations/mysql/20261202_remove_departments_and_dictionary.sql
+```
+
+SQLite rebuilds the standard Ent `users` table. Review the script against any custom columns, indexes, or triggers before running it. MySQL commits DDL independently, so restore the backup before retrying if the script fails after applying DDL. Start one instance and verify that startup has removed the retired API resources and that existing roles can still access their assigned routes. Then start the remaining instances.
+
 ## Database, storage and cache choices
 
 ### PostgreSQL or MySQL

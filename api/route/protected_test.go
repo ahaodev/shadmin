@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"shadmin/bootstrap"
@@ -37,6 +38,9 @@ func TestAllSystemRoutesInheritAuthorization(t *testing.T) {
 	routes := NewProtectedRoutes(NewControllerFactory(app))
 	routes.setupSystemRoutes(group, app)
 	for _, route := range router.Routes() {
+		if strings.HasPrefix(route.Path, "/api/v1/system/department") || strings.HasPrefix(route.Path, "/api/v1/system/dict") {
+			t.Fatalf("removed system route is still registered: %s %s", route.Method, route.Path)
+		}
 		t.Run(route.Method+route.Path, func(t *testing.T) {
 			req := httptest.NewRequest(route.Method, route.Path, nil)
 			response := httptest.NewRecorder()

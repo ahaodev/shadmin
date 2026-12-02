@@ -30,8 +30,6 @@ import { Route as AuthenticatedSettingsIndexRouteImport } from './routes/_authen
 import { Route as AuthenticatedSettingsAccountRouteImport } from './routes/_authenticated/settings/account'
 import { Route as AuthenticatedSettingsAppearanceRouteImport } from './routes/_authenticated/settings/appearance'
 import { Route as AuthenticatedSystemApiResourcesRouteImport } from './routes/_authenticated/system/api-resources'
-import { Route as AuthenticatedSystemDepartmentsRouteImport } from './routes/_authenticated/system/departments'
-import { Route as AuthenticatedSystemDictRouteImport } from './routes/_authenticated/system/dict'
 import { Route as AuthenticatedSystemLoginLogsRouteImport } from './routes/_authenticated/system/login-logs'
 import { Route as AuthenticatedSystemMenuRouteImport } from './routes/_authenticated/system/menu'
 import { Route as AuthenticatedSystemRoleRouteImport } from './routes/_authenticated/system/role'
@@ -148,17 +146,6 @@ const AuthenticatedSystemApiResourcesRoute =
     path: '/system/api-resources',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedSystemDepartmentsRoute =
-  AuthenticatedSystemDepartmentsRouteImport.update({
-    id: '/system/departments',
-    path: '/system/departments',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedSystemDictRoute = AuthenticatedSystemDictRouteImport.update({
-  id: '/system/dict',
-  path: '/system/dict',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedSystemLoginLogsRoute =
   AuthenticatedSystemLoginLogsRouteImport.update({
     id: '/system/login-logs',
@@ -200,8 +187,6 @@ export interface FileRoutesByFullPath {
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
   '/system/api-resources': typeof AuthenticatedSystemApiResourcesRoute
-  '/system/departments': typeof AuthenticatedSystemDepartmentsRoute
-  '/system/dict': typeof AuthenticatedSystemDictRoute
   '/system/login-logs': typeof AuthenticatedSystemLoginLogsRoute
   '/system/menu': typeof AuthenticatedSystemMenuRoute
   '/system/role': typeof AuthenticatedSystemRoleRoute
@@ -227,8 +212,6 @@ export interface FileRoutesByTo {
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
   '/system/api-resources': typeof AuthenticatedSystemApiResourcesRoute
-  '/system/departments': typeof AuthenticatedSystemDepartmentsRoute
-  '/system/dict': typeof AuthenticatedSystemDictRoute
   '/system/login-logs': typeof AuthenticatedSystemLoginLogsRoute
   '/system/menu': typeof AuthenticatedSystemMenuRoute
   '/system/role': typeof AuthenticatedSystemRoleRoute
@@ -257,8 +240,6 @@ export interface FileRoutesById {
   '/_authenticated/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/_authenticated/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
   '/_authenticated/system/api-resources': typeof AuthenticatedSystemApiResourcesRoute
-  '/_authenticated/system/departments': typeof AuthenticatedSystemDepartmentsRoute
-  '/_authenticated/system/dict': typeof AuthenticatedSystemDictRoute
   '/_authenticated/system/login-logs': typeof AuthenticatedSystemLoginLogsRoute
   '/_authenticated/system/menu': typeof AuthenticatedSystemMenuRoute
   '/_authenticated/system/role': typeof AuthenticatedSystemRoleRoute
@@ -287,8 +268,6 @@ export interface FileRouteTypes {
     | '/settings/account'
     | '/settings/appearance'
     | '/system/api-resources'
-    | '/system/departments'
-    | '/system/dict'
     | '/system/login-logs'
     | '/system/menu'
     | '/system/role'
@@ -314,8 +293,6 @@ export interface FileRouteTypes {
     | '/settings/account'
     | '/settings/appearance'
     | '/system/api-resources'
-    | '/system/departments'
-    | '/system/dict'
     | '/system/login-logs'
     | '/system/menu'
     | '/system/role'
@@ -343,8 +320,6 @@ export interface FileRouteTypes {
     | '/_authenticated/settings/account'
     | '/_authenticated/settings/appearance'
     | '/_authenticated/system/api-resources'
-    | '/_authenticated/system/departments'
-    | '/_authenticated/system/dict'
     | '/_authenticated/system/login-logs'
     | '/_authenticated/system/menu'
     | '/_authenticated/system/role'
@@ -517,20 +492,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSystemApiResourcesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/system/departments': {
-      id: '/_authenticated/system/departments'
-      path: '/system/departments'
-      fullPath: '/system/departments'
-      preLoaderRoute: typeof AuthenticatedSystemDepartmentsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/system/dict': {
-      id: '/_authenticated/system/dict'
-      path: '/system/dict'
-      fullPath: '/system/dict'
-      preLoaderRoute: typeof AuthenticatedSystemDictRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/system/login-logs': {
       id: '/_authenticated/system/login-logs'
       path: '/system/login-logs'
@@ -586,8 +547,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAuthDeviceRoute: typeof AuthenticatedAuthDeviceRoute
   AuthenticatedErrorsErrorRoute: typeof AuthenticatedErrorsErrorRoute
   AuthenticatedSystemApiResourcesRoute: typeof AuthenticatedSystemApiResourcesRoute
-  AuthenticatedSystemDepartmentsRoute: typeof AuthenticatedSystemDepartmentsRoute
-  AuthenticatedSystemDictRoute: typeof AuthenticatedSystemDictRoute
   AuthenticatedSystemLoginLogsRoute: typeof AuthenticatedSystemLoginLogsRoute
   AuthenticatedSystemMenuRoute: typeof AuthenticatedSystemMenuRoute
   AuthenticatedSystemRoleRoute: typeof AuthenticatedSystemRoleRoute
@@ -601,8 +560,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAuthDeviceRoute: AuthenticatedAuthDeviceRoute,
   AuthenticatedErrorsErrorRoute: AuthenticatedErrorsErrorRoute,
   AuthenticatedSystemApiResourcesRoute: AuthenticatedSystemApiResourcesRoute,
-  AuthenticatedSystemDepartmentsRoute: AuthenticatedSystemDepartmentsRoute,
-  AuthenticatedSystemDictRoute: AuthenticatedSystemDictRoute,
   AuthenticatedSystemLoginLogsRoute: AuthenticatedSystemLoginLogsRoute,
   AuthenticatedSystemMenuRoute: AuthenticatedSystemMenuRoute,
   AuthenticatedSystemRoleRoute: AuthenticatedSystemRoleRoute,

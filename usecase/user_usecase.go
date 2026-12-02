@@ -31,12 +31,11 @@ func (uu *userUsecase) CreateUser(ctx context.Context, request *domain.CreateUse
 	}
 
 	user := &domain.User{
-		Username:     request.Username,
-		Email:        request.Email,
-		Phone:        request.Phone,
-		Password:     request.Password,
-		Status:       request.Status,
-		DepartmentID: request.DepartmentID,
+		Username: request.Username,
+		Email:    request.Email,
+		Phone:    request.Phone,
+		Password: request.Password,
+		Status:   request.Status,
 	}
 
 	if user.Status == "" {
@@ -178,9 +177,6 @@ func (uu *userUsecase) UpdateUserPartial(ctx context.Context, userID string, upd
 			return err
 		}
 		user.Password = string(hashedPassword)
-	}
-	if updates.DepartmentID != nil {
-		user.DepartmentID = updates.DepartmentID
 	}
 
 	if updates.RoleIDs != nil {

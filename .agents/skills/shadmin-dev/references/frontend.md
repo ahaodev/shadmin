@@ -1,6 +1,6 @@
 # Frontend Patterns
 
-React 19 + TS strict, Vite (SWC), TanStack Router/Query/Table, Zustand, React Hook Form + Zod 4, shadcn (Tailwind v4), Axios, Sonner. Reference implementation: `features/system/departments` (simple) and `features/system/users` (server-side pagination).
+React 19 + TS strict, Vite (SWC), TanStack Router/Query/Table, Zustand, React Hook Form + Zod 4, shadcn (Tailwind v4), Axios, Sonner. Reference implementation: `features/system/roles` (simple) and `features/system/users` (server-side pagination).
 
 ## Feature layout
 
@@ -31,7 +31,7 @@ Match the shape of the closest existing feature; trim files you don't need.
 
 ## Hooks (`hooks/use-<resources>.ts`)
 
-- Query key constant (`const KEY = 'departments'`); `useQuery({ queryKey: [KEY, params], queryFn, staleTime: 5 * 60 * 1000 })`; `enabled: !!id` for single items.
+- Query key constant (`const KEY = 'roles'`); `useQuery({ queryKey: [KEY, params], queryFn, staleTime: 5 * 60 * 1000 })`; `enabled: !!id` for single items.
 - Mutations: `useCrudMutation({ mutationFn, queryKeys: [[KEY]], successMessage, errorMessage })` from `@/hooks/use-crud-mutation` — handles invalidation, toast and error message (`getErrorMessage` from `@/lib/error`). Batch delete: `Promise.all(ids.map(del))`.
 
 ## Provider & dialogs
@@ -89,7 +89,7 @@ Use `const { hasPermission, hasAnyPermission, hasAllPermissions } = usePermissio
 | --------------- | ----------------------------------------------------------- | ------------------ |
 | Component files | `kebab-case.tsx`, PascalCase export                         | `users-table.tsx`  |
 | Hooks           | `use-kebab-case.ts` (existing `usePermission.ts` is legacy) | `use-users.ts`     |
-| Services        | `camelCaseApi.ts`                                           | `departmentApi.ts` |
+| Services        | `camelCaseApi.ts`                                           | `roleApi.ts` |
 | Types           | `kebab-case.ts`                                             | `login-log.ts`     |
 
 Use the `@/` alias; relative paths only `./` inside a feature. Import order is enforced by Prettier (`pnpm format`).

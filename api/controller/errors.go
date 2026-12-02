@@ -19,7 +19,6 @@ type errorRule struct {
 
 // errorRules 按顺序用 errors.Is 匹配；未登记的错误返回 500。
 var errorRules = []errorRule{
-	{domain.ErrInvalidDictStatus, http.StatusBadRequest, "Invalid dictionary status"},
 	{domain.ErrInvalidMenuType, http.StatusBadRequest, "Invalid menu type"},
 	{domain.ErrInvalidMenuStatus, http.StatusBadRequest, "Invalid menu status"},
 	{domain.ErrInvalidPassword, http.StatusBadRequest, "Current password is incorrect"},
@@ -27,11 +26,6 @@ var errorRules = []errorRule{
 	{domain.ErrCaptchaRequired, http.StatusBadRequest, "请先完成验证码"},
 	{domain.ErrCaptchaExpired, http.StatusBadRequest, "验证码已过期，请刷新"},
 	{domain.ErrCaptchaInvalid, http.StatusBadRequest, "验证码校验失败，请重试"},
-	{domain.ErrCircularDepartment, http.StatusBadRequest, ""},
-	{domain.ErrDepartmentHasActiveChildren, http.StatusBadRequest, ""},
-	{domain.ErrDepartmentHasChildren, http.StatusBadRequest, ""},
-	{domain.ErrDepartmentHasUsers, http.StatusBadRequest, ""},
-	{domain.ErrDictTypeHasItems, http.StatusBadRequest, "Dictionary type has items, cannot delete"},
 	{domain.ErrMenuHasChildren, http.StatusBadRequest, "Cannot delete menu with children"},
 	{domain.ErrInvalidInvitation, http.StatusBadRequest, "邀请链接无效或已过期"},
 	{domain.ErrInvitationRoleInvalid, http.StatusBadRequest, "所选角色不可用"},
@@ -60,18 +54,10 @@ var errorRules = []errorRule{
 	{domain.ErrUserNotFound, http.StatusNotFound, "User not found"},
 	{domain.ErrRoleNotFound, http.StatusNotFound, ""},
 	{domain.ErrMenuNotFound, http.StatusNotFound, "Menu not found"},
-	{domain.ErrDepartmentNotFound, http.StatusNotFound, ""},
-	{domain.ErrDictTypeNotFound, http.StatusNotFound, "Dictionary type not found"},
-	{domain.ErrDictItemNotFound, http.StatusNotFound, "Dictionary item not found"},
 	{domain.ErrUserIdentityCodeInvalid, http.StatusNotFound, ""},
 
 	{domain.ErrRoleNameExists, http.StatusConflict, ""},
 	{domain.ErrRoleInUse, http.StatusConflict, ""},
-	{domain.ErrDepartmentNameExists, http.StatusConflict, ""},
-	{domain.ErrDictTypeCodeExists, http.StatusConflict, "Dictionary type code already exists"},
-	{domain.ErrDictItemValueExists, http.StatusConflict, "Dictionary item value already exists in this type"},
-	{domain.ErrDictItemLabelExists, http.StatusConflict, "Dictionary item label already exists in this type"},
-	{domain.ErrDictItemDefaultConflict, http.StatusConflict, "Dictionary type already has a default item"},
 	{domain.ErrUserExists, http.StatusConflict, ""},
 	{domain.ErrUserAlreadyExists, http.StatusConflict, "该邮箱已关联现有用户"},
 	{domain.ErrUsernameExists, http.StatusConflict, "用户名已被使用"},

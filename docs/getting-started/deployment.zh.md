@@ -82,6 +82,20 @@ docker compose run --rm shadmin ./shadmin-runner -migrate
 3. 启动新版本并自动应用迁移。若关闭了自动迁移，先运行 `-migrate` 再启动。
 4. 验证健康接口、登录和角色访问。回退二进制不会撤销数据库变更。
 
+### 删除部门和字典
+
+已有这两个模块的数据库需要先停止所有实例，按数据库类型执行一次性迁移脚本，再启动新版本。迁移会永久删除部门、字典、用户部门关联，以及对应的菜单和按钮授权。全新安装跳过此步骤。
+
+在仓库根目录使用相应客户端执行 [SQLite](../../migrations/sqlite/20261202_remove_departments_and_dictionary.sql)、[PostgreSQL](../../migrations/postgres/20261202_remove_departments_and_dictionary.sql) 或 [MySQL](../../migrations/mysql/20261202_remove_departments_and_dictionary.sql) 脚本，并使用与 Shadmin 相同的数据库名和连接配置。
+
+```bash
+sqlite3 -bail .database/data.db < migrations/sqlite/20261202_remove_departments_and_dictionary.sql
+psql -v ON_ERROR_STOP=1 -d shadmin -f migrations/postgres/20261202_remove_departments_and_dictionary.sql
+mysql --database=shadmin < migrations/mysql/20261202_remove_departments_and_dictionary.sql
+```
+
+SQLite 脚本会重建标准 Ent `users` 表。有自定义列、索引或触发器时，先对照脚本检查。MySQL 的 DDL 会独立提交，若执行 DDL 后失败，先恢复备份再重试。先启动一个实例，确认旧 API 资源已清除且现有角色仍可访问已授权的接口，再启动其余实例。
+
 ## 数据库、存储与缓存选择
 
 ### PostgreSQL 或 MySQL

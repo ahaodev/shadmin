@@ -66,7 +66,7 @@ routes/_authenticated/system/<resource>.tsx
 
 Two layers, linked by Role → Menu → API resources:
 
-- **API:** Casbin checks `(userID, path, method)`. On startup `bootstrap.InitApiResources` scans Gin routes into `api_resources` with IDs `METHOD:/api/v1/path` (e.g. `GET:/api/v1/system/department/:id`).
+- **API:** Casbin checks `(userID, path, method)`. On startup `bootstrap.InitApiResources` scans Gin routes into `api_resources` with IDs `METHOD:/api/v1/path` (e.g. `GET:/api/v1/system/user/:id`).
 - **UI:** permission strings on `button` menus, delivered to the frontend by `/api/v1/resources` into `auth-store`. Admins bypass. Frontend constants name actions; database grants determine access.
 
 To protect a new feature: register routes (auto-scanned) → add keys to `constants/permissions.ts` → create menu/button entries bound to the API resources (admin UI, or seed in `bootstrap/user_init.go`) and assign to roles. A menu's `path` must equal the route file's URL.

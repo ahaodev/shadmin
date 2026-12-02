@@ -20,8 +20,6 @@ export const userSchema = z.object({
   is_admin: z.boolean().optional(),
   is_active: z.boolean().optional(),
   status: userStatusSchema,
-  department_id: z.string().optional(),
-  department_name: z.string().optional(),
   created_at: z.coerce.date(),
   updated_at: z.coerce.date(),
   invited_at: z.coerce.date().optional(),
@@ -37,7 +35,6 @@ export interface CreateUserRequest {
   password: string
   status?: UserStatus
   role_ids?: string[]
-  department_id?: string
 }
 
 export interface InviteUserRequest {
@@ -60,5 +57,4 @@ export interface UserUpdateRequest {
   status?: UserStatus
   avatar?: string
   role_ids?: string[]
-  department_id?: string
 }
