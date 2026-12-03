@@ -29,7 +29,6 @@ var rootCmd = &cobra.Command{
 	SilenceErrors: true,
 }
 
-// Execute 注入版本并执行根命令
 func Execute(version, commit, date string) {
 	versionInfo.Version = version
 	versionInfo.Commit = commit
@@ -46,7 +45,6 @@ func init() {
 	rootCmd.PersistentFlags().StringVar(&flagServer, "server", "", "Shadmin server URL (overrides config and SHADMIN_SERVER)")
 }
 
-// outputFormat 根据 flag 决定输出格式
 func outputFormat() output.Format {
 	if flagPretty {
 		return output.FormatPretty
@@ -73,7 +71,6 @@ func loadConfigWithServerPersistence(persistFlagServer bool) (*config.Config, er
 	return c, nil
 }
 
-// requireAuth 确保已登录
 func requireAuth(c *config.Config) error {
 	if c.ServerURL == "" {
 		return clierr.New(clierr.ExitUnauth, "server url not set; run 'shadmin-cli login --server URL' first")
@@ -84,7 +81,6 @@ func requireAuth(c *config.Config) error {
 	return nil
 }
 
-// runE 包装 cobra.RunE，统一处理错误退出码
 func runE(fn func(cmd *cobra.Command, args []string) error) func(cmd *cobra.Command, args []string) error {
 	return func(cmd *cobra.Command, args []string) error {
 		return fn(cmd, args)

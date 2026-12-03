@@ -79,7 +79,6 @@ func NewSlideManager(cacher cacher.Cacher) (*SlideManager, error) {
 	}, nil
 }
 
-// Generate 在 oldID 非空时失效旧挑战。
 func (m *SlideManager) Generate(ctx context.Context, oldID string) (*domain.SlideCaptchaChallenge, error) {
 	if oldID != "" {
 		_ = m.cacher.Delete(ctx, captchaNS, oldID)

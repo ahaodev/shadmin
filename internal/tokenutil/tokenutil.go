@@ -32,7 +32,6 @@ type RefreshClaims struct {
 	jwt.RegisteredClaims
 }
 
-// JTI 区分令牌 ID 与外层的用户 ID。
 func (c *RefreshClaims) JTI() string { return c.RegisteredClaims.ID }
 
 func hmacKeyFunc(secret string) jwt.Keyfunc {

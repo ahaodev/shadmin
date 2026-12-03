@@ -58,7 +58,6 @@ func newReadonlyGroup(use, short, basePath string, withListFlags bool) *cobra.Co
 	return parent
 }
 
-// writeRaw 按照全局 format 输出
 func writeRaw(raw json.RawMessage, pretty func(v any)) error {
 	w := output.New(outputFormat())
 	if w.Format == output.FormatJSON {
@@ -72,7 +71,7 @@ func writeRaw(raw json.RawMessage, pretty func(v any)) error {
 	return nil
 }
 
-// renderListPretty 打印 list 响应。兼容 domain.PagedResult 或裸数组
+// 兼容 domain.PagedResult 或裸数组。
 func renderListPretty(v any) {
 	switch d := v.(type) {
 	case map[string]any:

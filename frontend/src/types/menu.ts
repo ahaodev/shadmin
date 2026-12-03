@@ -9,7 +9,7 @@ export interface Menu {
   route_name?: string
   query?: string
   is_frame: boolean
-  visible: string // show/hide
+  visible: MenuVisible
   permissions?: string
   status: MenuStatus
   parent_id?: string
@@ -29,7 +29,7 @@ export interface MenuTreeNode {
   route_name?: string
   query?: string
   is_frame: boolean
-  visible: string // show/hide
+  visible: MenuVisible
   permissions?: string
   status: MenuStatus
   parent_id?: string
@@ -48,7 +48,7 @@ export interface CreateMenuRequest {
   route_name?: string
   query?: string
   is_frame: boolean
-  visible: string // show/hide
+  visible: MenuVisible
   permissions?: string
   status?: MenuStatus
   parent_id?: string
@@ -65,7 +65,7 @@ export interface UpdateMenuRequest {
   route_name?: string
   query?: string
   is_frame: boolean
-  visible: string // show/hide
+  visible: MenuVisible
   permissions?: string
   status: MenuStatus
   parent_id?: string
@@ -91,4 +91,5 @@ export interface ResourcesResponse {
 }
 
 export type MenuType = 'menu' | 'button'
+export type MenuVisible = 'show' | 'hide'
 export type MenuStatus = 'active' | 'inactive'

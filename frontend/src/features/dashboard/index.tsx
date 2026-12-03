@@ -16,12 +16,10 @@ import { RecentSales } from './components/recent-sales'
 export function Dashboard() {
   return (
     <>
-      {/* ===== Top Heading ===== */}
       <PageHeader>
         <TopNav links={topNav} />
       </PageHeader>
 
-      {/* ===== Main ===== */}
       <Main>
         <div className='mb-2 flex items-center justify-between space-y-2'>
           <h1 className='text-2xl font-bold tracking-tight'>仪表板</h1>

@@ -28,7 +28,6 @@ func UnixTime() int64 {
 	return UTC().Unix()
 }
 
-// TimeStamp 返回截断到秒的 UTC 时间。
 func TimeStamp() time.Time {
 	return UTC().Truncate(time.Second)
 }

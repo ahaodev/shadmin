@@ -42,7 +42,7 @@ type DictItem struct {
 }
 
 type CreateDictTypeRequest struct {
-	Code   string `json:"code" binding:"required"` // 唯一标识
+	Code   string `json:"code" binding:"required"`
 	Name   string `json:"name" binding:"required"`
 	Status string `json:"status,omitempty"` // active, inactive，默认active
 	Remark string `json:"remark,omitempty"`

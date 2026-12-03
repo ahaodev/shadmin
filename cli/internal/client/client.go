@@ -15,14 +15,12 @@ import (
 	"shadmin-cli/internal/config"
 )
 
-// Response 对应后端 domain.Response
 type Response struct {
 	Code int             `json:"code"`
 	Msg  string          `json:"msg"`
 	Data json.RawMessage `json:"data,omitempty"`
 }
 
-// Client 是 Shadmin CLI 的 HTTP 客户端
 type Client struct {
 	BaseURL    string
 	HTTP       *http.Client
@@ -30,7 +28,6 @@ type Client struct {
 	persistCfg bool
 }
 
-// New 从 config 构建 client
 func New(cfg *config.Config) (*Client, error) {
 	if cfg == nil || cfg.ServerURL == "" {
 		return nil, clierr.New(clierr.ExitUnauth, "server url not configured; run 'shadmin-cli login --server URL' first")
@@ -101,12 +98,10 @@ func (c *Client) doWithRetry(ctx context.Context, method, path string, query url
 		return clierr.Wrap(clierr.ExitNetwork, err, "read response")
 	}
 
-	// 401 -> 尝试 refresh 一次
 	if resp.StatusCode == http.StatusUnauthorized && allowRefresh && c.cfg != nil && c.cfg.RefreshToken != "" {
 		if err := c.refresh(ctx); err == nil {
 			return c.doWithRetry(ctx, method, path, query, body, out, false)
 		}
-		// refresh 失败，清理 token
 		c.cfg.AccessToken = ""
 		c.cfg.RefreshToken = ""
 		if c.persistCfg {
@@ -149,7 +144,6 @@ func (c *Client) doWithRetry(ctx context.Context, method, path string, query url
 	return nil
 }
 
-// refresh 调用 /auth/refresh 刷新 token
 func (c *Client) refresh(ctx context.Context) error {
 	body := map[string]string{"refreshToken": c.cfg.RefreshToken}
 	buf, _ := json.Marshal(body)
