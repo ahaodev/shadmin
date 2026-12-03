@@ -13,14 +13,14 @@ English · [简体中文](./README.zh.md)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-`Gin` · `Ent ORM` · `Casbin` · `Shadcn UI` · `TanStack Router` · `Tailwind CSS`
+`Gin` · `Ent ORM` · `gorbac` · `Shadcn UI` · `TanStack Router` · `Tailwind CSS`
 
 </div>
 
 ## ✨ Features
 
 - 🏗️ **Clean Architecture** — Domain‑driven layered design (Controller → Usecase → Repository)
-- 🔐 **RBAC with Casbin** — Fine‑grained role‑based access control for APIs and menus
+- 🔐 **RBAC with gorbac** — Fine‑grained role‑based access control for APIs and menus
 - 🌗 **Light & Dark Themes** — Seamless theme switching with system preference detection
 - 📱 **Responsive Design** — Optimized for desktop, tablet, and mobile
 - 🔍 **Global Search** — Quick navigation across menus and resources

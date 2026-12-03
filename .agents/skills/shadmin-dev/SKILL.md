@@ -5,7 +5,7 @@ description: Shadmin feature-development standards (backend Go/Gin/Ent + fronten
 
 # Shadmin Feature Development
 
-System request flow: `Route → [JWT MW → Account-state MW → Casbin MW] → Controller → Usecase → Repository → Ent/DB`. Frontend: `Route file → Page → TanStack Query hook → API service → apiClient`.
+System request flow: `Route → [JWT MW → Account-state MW → gorbac MW] → Controller → Usecase → Repository → Ent/DB`. Frontend: `Route file → Page → TanStack Query hook → API service → apiClient`.
 
 Usecases and repository implementations depend on contracts declared in `domain/`; usecases do not import concrete repositories or infrastructure. `bootstrap` wires implementations. The request flow above is not an import graph.
 
@@ -16,9 +16,9 @@ Usecases and repository implementations depend on contracts declared in `domain/
 | Repository         | `repository/`                   | Ent access, ent↔domain conversion                                               | HTTP / permission logic                                   |
 | Usecase            | `usecase/`                      | Business rules, validation, timeout                                             | touch `*ent.Client`, `gin`, or `internal/` concrete types |
 | Controller         | `api/controller/`               | Parse HTTP, call usecase, map errors→status, Swagger                            | business logic                                            |
-| Middleware / Route | `api/middleware/`, `api/route/` | JWT, Casbin, route registration                                                 | —                                                         |
+| Middleware / Route | `api/middleware/`, `api/route/` | JWT, gorbac, route registration                                                 | —                                                         |
 | Factory            | `api/route/factory.go`          | Build controllers from `f.uc` / `f.app`                                         | import `ent` or `repository`                              |
-| Bootstrap          | `bootstrap/`                    | Init, DB, Casbin, seeds, repository→usecase wiring (`usecases.go`)              | —                                                         |
+| Bootstrap          | `bootstrap/`                    | Init, DB, gorbac, seeds, repository→usecase wiring (`usecases.go`)              | —                                                         |
 
 Frontend: `types/` (DTO types) → `services/` (Axios wrappers, re-exported in `services/index.ts`) → `features/<module>/<resource>/` → `routes/_authenticated/`. Also `stores/auth-store.ts` (Zustand), `constants/permissions.ts`, `hooks/`, `lib/`.
 
@@ -66,12 +66,12 @@ routes/_authenticated/system/<resource>.tsx
 
 Two layers, linked by Role → Menu → API resources:
 
-- **API:** Casbin checks `(userID, path, method)`. On startup `bootstrap.InitApiResources` scans Gin routes into `api_resources` with IDs `METHOD:/api/v1/path` (e.g. `GET:/api/v1/system/user/:id`).
+- **API:** gorbac checks `(userID, path, method)`. On startup `bootstrap.InitApiResources` scans Gin routes into `api_resources` with IDs `METHOD:/api/v1/path` (e.g. `GET:/api/v1/system/user/:id`).
 - **UI:** permission strings on `button` menus, delivered to the frontend by `/api/v1/resources` into `auth-store`. Admins bypass. Frontend constants name actions; database grants determine access.
 
 To protect a new feature: register routes (auto-scanned) → add keys to `constants/permissions.ts` → create menu/button entries bound to the API resources (admin UI, or seed in `bootstrap/user_init.go`) and assign to roles. A menu's `path` must equal the route file's URL.
 
-**Authorization writes.** Ent user/role/menu/API-resource relations are the source of truth; each process builds an in-memory Casbin snapshot from them. Any write that changes those edges must commit together with the `authz_states.generation` bump — use `repository.WithAuthorizationTx` (nested calls bump once). Never mutate the live Enforcer or use Casbin AutoSave. Every system request checks the shared database generation through `domain.PermissionChecker` before evaluating its snapshot; a remote commit is observed without waiting for a poll. Failed generation reads or rebuilds fail closed (HTTP 503). Background recovery/warming polling: `AUTHZ_SYNC_POLL_INTERVAL_SECONDS` (default 3600). Keep existing `g/p` semantics (active users/roles, public resources excluded, `admin` wildcard) unless a reviewed change says otherwise.
+**Authorization writes.** Ent user/role/menu/API-resource relations are the source of truth; each process builds an in-memory gorbac snapshot from them. Any write that changes those edges must commit together with the `authz_states.generation` bump — use `repository.WithAuthorizationTx` (nested calls bump once). Treat published snapshots as immutable. Every system request checks the shared database generation through `domain.PermissionChecker` before evaluating its snapshot; a remote commit is observed without waiting for a poll. Failed generation reads or rebuilds fail closed (HTTP 503). Background recovery/warming polling: `AUTHZ_SYNC_POLL_INTERVAL_SECONDS` (default 3600). Snapshots include active users and roles, exclude public API grants for ordinary roles, and give the active `admin` role wildcard access.
 
 ### 6. Runtime boundaries
 
@@ -91,7 +91,7 @@ Full command list: `../..`.
 ## Boundaries
 
 - No business logic in controllers; no HTTP/permission logic in repositories.
-- No bypassing Casbin on protected APIs; no new globals (use `f.uc` / `f.app`).
+- No bypassing authorization on protected APIs; no new globals (use `f.uc` / `f.app`).
 - No inline API calls in React — go through `services/`. No direct localStorage for auth — use `useAuthStore`.
 - Don't edit `components/ui/` (shadcn). Don't hardcode menus — they come from `/api/v1/resources`.
 - No unnecessary dependencies; touch only files relevant to the feature.

@@ -1,28 +1,18 @@
-package casbin
+package authz
 
 import (
 	"fmt"
 	"testing"
-
-	"github.com/casbin/casbin/v3"
-	casbinlog "github.com/casbin/casbin/v3/log"
 )
-
-type silentLogger struct{}
-
-func (silentLogger) SetEventTypes([]casbinlog.EventType) error            { return nil }
-func (silentLogger) OnBeforeEvent(*casbinlog.LogEntry) error              { return nil }
-func (silentLogger) OnAfterEvent(*casbinlog.LogEntry) error               { return nil }
-func (silentLogger) SetLogCallback(func(*casbinlog.LogEntry) error) error { return nil }
 
 var benchRoles = []string{"bench-admin", "bench-ops", "bench-auditor", "bench-viewer", "bench-developer", "bench-support", "bench-finance", "bench-guest"}
 
 const benchUser = "bench-user"
 const benchObj = "/api/v1/system/bench-res119/:id"
 
-func setupBenchPolicy(tb testing.TB) (*CasManager, *casbin.SyncedEnforcer) {
+func setupBenchPolicy(tb testing.TB) (*SnapshotManager, *PermissionSet) {
 	tb.Helper()
-	m, _ := testManagerWithEnforcer(tb, func(e *casbin.SyncedEnforcer) {
+	m, _ := testManagerWithPermissions(tb, func(e *PermissionSet) {
 		for _, role := range benchRoles {
 			for i := range 120 {
 				obj := fmt.Sprintf("/api/v1/system/bench-res%03d/:id", i)
@@ -34,7 +24,7 @@ func setupBenchPolicy(tb testing.TB) (*CasManager, *casbin.SyncedEnforcer) {
 		mustAddRoleForUser(tb, e, benchUser, "bench-admin")
 		mustAddRoleForUser(tb, e, benchUser, "bench-role-wild")
 	})
-	e := m.currentSnapshot().enforcer
+	e := m.currentSnapshot().permissions
 
 	if allowed, err := m.CheckPermission(benchUser, benchObj, "GET"); err != nil || !allowed {
 		tb.Fatalf("warmup CheckPermission: allowed=%v err=%v", allowed, err)
@@ -76,19 +66,13 @@ func BenchmarkCheckPermission_AllowAssignedRoleParallel(b *testing.B) {
 	})
 }
 
-// 无匹配 subject，测量完整策略扫描的拒绝开销。
-func BenchmarkEnforce_DenyNoMatchingSubject(b *testing.B) {
+func BenchmarkCheckPermission_DenyNoMatchingSubject(b *testing.B) {
 	_, e := setupBenchPolicy(b)
-	e.SetLogger(silentLogger{}) // deny 路径每迭代打一条告警日志，静默后才可比
 
 	b.ReportAllocs()
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		allowed, err := e.Enforce("bench-user-without-any-policy", benchObj, "GET")
-		if err != nil {
-			b.Fatal(err)
-		}
-		if allowed {
+		if e.allows("bench-user-without-any-policy", benchObj, "GET") {
 			b.Fatal("expected deny")
 		}
 	}

@@ -4,7 +4,7 @@
 
 ## 边界与装配
 
-后端使用 Gin 处理 HTTP、Ent 访问数据库、Casbin 执行授权。领域契约将框架和基础设施隔离在业务逻辑之外。
+后端使用 Gin 处理 HTTP、Ent 访问数据库、gorbac 执行授权。领域契约将框架和基础设施隔离在业务逻辑之外。
 
 ```mermaid
 flowchart LR
@@ -41,8 +41,8 @@ flowchart TD
     Request[Bearer 请求] --> JWT[校验 Token 与黑名单状态]
     JWT --> Account[校验账号状态]
     Account --> Generation[检查共享授权 generation]
-    Generation --> Casbin[使用本地 Casbin 快照鉴权]
-    Casbin --> Controller --> Usecase --> Repository --> DB[(数据库)]
+    Generation --> Authorization[使用本地 gorbac 快照鉴权]
+    Authorization --> Controller --> Usecase --> Repository --> DB[(数据库)]
 ```
 
 `/system` 父组统一挂载授权中间件。`/profile`、`/resources` 等基础认证接口位于该组之外；公开接口单独注册。见 [protected.go](../../api/route/protected.go) 和 [public.go](../../api/route/public.go)。
@@ -51,14 +51,14 @@ flowchart TD
 
 ## 授权与菜单
 
-Ent 中的用户、角色、菜单和 API 资源关系是授权事实的来源。各进程据此构建本地 Casbin 快照：
+Ent 中的用户、角色、菜单和 API 资源关系是授权事实的来源。各进程据此构建本地 gorbac 快照：
 
 1. 启动时扫描 Gin 路由，生成 ID 为 `METHOD:/path` 的 API 资源。
 2. 菜单和按钮绑定 API 资源，角色获得菜单，用户获得角色。
 3. 授权变更与共享 generation 的递增在同一事务内提交。
 4. 每个系统请求先读取 generation，必要时重建快照再鉴权。读取或重建失败返回 HTTP 503。
 
-本地提交触发器与后台轮询负责预热和恢复快照。轮询间隔不决定撤权延迟；Redis 不分发 Casbin 快照。多实例要求见[部署指南](deployment.zh.md#多实例)。
+本地提交触发器与后台轮询负责预热和恢复快照。轮询间隔不决定撤权延迟；Redis 不分发 gorbac 快照。多实例要求见[部署指南](deployment.zh.md#多实例)。
 
 前端从 `/api/v1/resources` 获取菜单和权限标识。侧边栏渲染后端数据，路由守卫检查菜单访问权，`usePermission()` 控制操作按钮显隐。API 权限由后端强制执行。
 

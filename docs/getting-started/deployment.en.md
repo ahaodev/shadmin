@@ -123,7 +123,7 @@ All instances must use the same authoritative database and consistent token secr
 
 When upgrading instances that share a database, start one instance to apply the migration before starting the rest.
 
-Each system request checks the database authorization generation before using its local Casbin snapshot. A changed generation triggers a rebuild; read/build failures return HTTP 503. Each protected system request therefore adds a database read. Local commit triggers and `AUTHZ_SYNC_POLL_INTERVAL_SECONDS` polling only warm and recover snapshots; Redis does not refresh other instances' Enforcers.
+Each system request checks the database authorization generation before using its local gorbac snapshot. A changed generation triggers a rebuild; read/build failures return HTTP 503. Each protected system request therefore adds a database read. Local commit triggers and `AUTHZ_SYNC_POLL_INTERVAL_SECONDS` polling only warm and recover snapshots; Redis does not distribute snapshots.
 
 ## Reverse proxy and health
 

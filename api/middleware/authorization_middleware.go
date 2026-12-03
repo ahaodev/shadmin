@@ -6,23 +6,22 @@ import (
 	"net/http"
 
 	"shadmin/domain"
-	"shadmin/internal/casbin"
 	"shadmin/internal/constants"
 
 	"github.com/gin-gonic/gin"
 )
 
-type CasbinMiddleware struct {
+type AuthorizationMiddleware struct {
 	Checker domain.PermissionChecker
 }
 
-func NewCasbinMiddleware(checker domain.PermissionChecker) *CasbinMiddleware {
-	return &CasbinMiddleware{
+func NewAuthorizationMiddleware(checker domain.PermissionChecker) *AuthorizationMiddleware {
+	return &AuthorizationMiddleware{
 		Checker: checker,
 	}
 }
 
-func (m *CasbinMiddleware) CheckAPIPermission() gin.HandlerFunc {
+func (m *AuthorizationMiddleware) CheckAPIPermission() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		userID := c.GetString(constants.UserID)
 
@@ -32,7 +31,7 @@ func (m *CasbinMiddleware) CheckAPIPermission() gin.HandlerFunc {
 		hasPermission, err := m.Checker.CheckPermission(c.Request.Context(), userID, path, method)
 		if err != nil {
 			status := http.StatusInternalServerError
-			if errors.Is(err, casbin.ErrSnapshotStale) {
+			if errors.Is(err, domain.ErrAuthorizationUnavailable) {
 				status = http.StatusServiceUnavailable
 			} else {
 				slog.Error("API 权限检查失败", "user_id", userID, "method", method, "path", path, "error", err)

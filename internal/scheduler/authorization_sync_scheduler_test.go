@@ -10,8 +10,8 @@ import (
 // 使用长轮询间隔，仅验证生命周期。
 const testInterval = time.Hour
 
-func TestCasbinSyncSchedulerTriggerCoalesces(t *testing.T) {
-	s := NewCasbinSyncScheduler(nil, testInterval)
+func TestAuthorizationSyncSchedulerTriggerCoalesces(t *testing.T) {
+	s := NewAuthorizationSyncScheduler(nil, testInterval)
 
 	s.TriggerSync()
 	s.TriggerSync()
@@ -21,21 +21,21 @@ func TestCasbinSyncSchedulerTriggerCoalesces(t *testing.T) {
 	}
 }
 
-func TestCasbinSyncSchedulerUsesHourlyFallbackByDefault(t *testing.T) {
-	s := NewCasbinSyncScheduler(nil, 0)
+func TestAuthorizationSyncSchedulerUsesHourlyFallbackByDefault(t *testing.T) {
+	s := NewAuthorizationSyncScheduler(nil, 0)
 	if s.interval != time.Hour {
 		t.Fatalf("default interval = %v, want %v", s.interval, time.Hour)
 	}
 }
 
-func schedulerRunning(s *CasbinSyncScheduler) bool {
+func schedulerRunning(s *AuthorizationSyncScheduler) bool {
 	s.mutex.RLock()
 	defer s.mutex.RUnlock()
 	return s.running
 }
 
-func TestCasbinSyncSchedulerStopIsIdempotent(t *testing.T) {
-	s := NewCasbinSyncScheduler(nil, testInterval)
+func TestAuthorizationSyncSchedulerStopIsIdempotent(t *testing.T) {
+	s := NewAuthorizationSyncScheduler(nil, testInterval)
 	s.Start(context.Background())
 
 	s.Stop()
@@ -46,8 +46,8 @@ func TestCasbinSyncSchedulerStopIsIdempotent(t *testing.T) {
 	}
 }
 
-func TestCasbinSyncSchedulerStopConcurrent(t *testing.T) {
-	s := NewCasbinSyncScheduler(nil, testInterval)
+func TestAuthorizationSyncSchedulerStopConcurrent(t *testing.T) {
+	s := NewAuthorizationSyncScheduler(nil, testInterval)
 	s.Start(context.Background())
 
 	var wg sync.WaitGroup
@@ -63,8 +63,8 @@ func TestCasbinSyncSchedulerStopConcurrent(t *testing.T) {
 	}
 }
 
-func TestCasbinSyncSchedulerRestartAfterStop(t *testing.T) {
-	s := NewCasbinSyncScheduler(nil, testInterval)
+func TestAuthorizationSyncSchedulerRestartAfterStop(t *testing.T) {
+	s := NewAuthorizationSyncScheduler(nil, testInterval)
 	ctx := context.Background()
 
 	for round := range 3 {

@@ -5,31 +5,15 @@ import (
 	"testing"
 	"time"
 
-	"shadmin/internal/casbin"
+	"shadmin/ent"
+	"shadmin/internal/authz"
 	"shadmin/internal/constants"
 	schedulers "shadmin/internal/scheduler"
 	"shadmin/repository"
 )
 
 func TestAuthorizationGenerationHookTriggersAfterCommit(t *testing.T) {
-	client := newTestEntClient(t)
-	ctx := context.Background()
-	if err := repository.EnsureAuthorizationState(ctx, client); err != nil {
-		t.Fatalf("ensure authorization state: %v", err)
-	}
-
-	manager := casbin.NewCasManager()
-	syncService := casbin.NewSyncService(repository.NewAuthorizationRepository(client), manager)
-	scheduler := schedulers.NewCasbinSyncScheduler(syncService, time.Hour)
-	app := &Application{DB: client, CasbinScheduler: scheduler}
-	app.registerAuthorizationGenerationHook()
-	scheduler.Start(ctx)
-	t.Cleanup(scheduler.Stop)
-
-	tx, err := client.Tx(ctx)
-	if err != nil {
-		t.Fatalf("begin transaction: %v", err)
-	}
+	ctx, manager, tx := newAuthorizationHookHarness(t)
 	if err := tx.AuthzState.UpdateOneID(constants.AuthorizationStateID).AddGeneration(1).Exec(ctx); err != nil {
 		_ = tx.Rollback()
 		t.Fatalf("bump generation: %v", err)
@@ -53,24 +37,7 @@ func TestAuthorizationGenerationHookTriggersAfterCommit(t *testing.T) {
 }
 
 func TestAuthorizationGenerationHookDoesNotTriggerOnRollback(t *testing.T) {
-	client := newTestEntClient(t)
-	ctx := context.Background()
-	if err := repository.EnsureAuthorizationState(ctx, client); err != nil {
-		t.Fatalf("ensure authorization state: %v", err)
-	}
-
-	manager := casbin.NewCasManager()
-	syncService := casbin.NewSyncService(repository.NewAuthorizationRepository(client), manager)
-	scheduler := schedulers.NewCasbinSyncScheduler(syncService, time.Hour)
-	app := &Application{DB: client, CasbinScheduler: scheduler}
-	app.registerAuthorizationGenerationHook()
-	scheduler.Start(ctx)
-	t.Cleanup(scheduler.Stop)
-
-	tx, err := client.Tx(ctx)
-	if err != nil {
-		t.Fatalf("begin transaction: %v", err)
-	}
+	ctx, manager, tx := newAuthorizationHookHarness(t)
 	if err := tx.AuthzState.UpdateOneID(constants.AuthorizationStateID).AddGeneration(1).Exec(ctx); err != nil {
 		_ = tx.Rollback()
 		t.Fatalf("bump generation: %v", err)
@@ -83,4 +50,29 @@ func TestAuthorizationGenerationHookDoesNotTriggerOnRollback(t *testing.T) {
 	if _, loaded := manager.CurrentGeneration(); loaded {
 		t.Fatal("generation trigger ran for a rolled-back transaction")
 	}
+}
+
+// newAuthorizationHookHarness 准备授权快照管理器与事务，并注册生成号钩子。
+func newAuthorizationHookHarness(t *testing.T) (context.Context, authz.Manager, *ent.Tx) {
+	t.Helper()
+
+	client := newTestEntClient(t)
+	ctx := context.Background()
+	if err := repository.EnsureAuthorizationState(ctx, client); err != nil {
+		t.Fatalf("ensure authorization state: %v", err)
+	}
+
+	manager := authz.NewSnapshotManager()
+	syncService := authz.NewSyncService(repository.NewAuthorizationRepository(client), manager)
+	scheduler := schedulers.NewAuthorizationSyncScheduler(syncService, time.Hour)
+	app := &Application{DB: client, AuthorizationScheduler: scheduler}
+	app.registerAuthorizationGenerationHook()
+	scheduler.Start(ctx)
+	t.Cleanup(scheduler.Stop)
+
+	tx, err := client.Tx(ctx)
+	if err != nil {
+		t.Fatalf("begin transaction: %v", err)
+	}
+	return ctx, manager, tx
 }

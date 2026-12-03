@@ -8,8 +8,8 @@ import (
 	"shadmin/domain"
 	"shadmin/ent"
 	"shadmin/internal/auth"
+	"shadmin/internal/authz"
 	captchapkg "shadmin/internal/captcha"
-	"shadmin/internal/casbin"
 	"shadmin/internal/conf"
 	"shadmin/internal/scheduler"
 	"shadmin/internal/tokenservice"
@@ -24,20 +24,20 @@ import (
 )
 
 type Application struct {
-	Env               *conf.Env
-	DB                *ent.Client
-	Cacher            cacher.Cacher
-	ApiEngine         *gin.Engine
-	FileStorage       storage.Store
-	CasManager        casbin.Manager
-	CasbinInitializer *CasbinInitializer
-	CasbinScheduler   *scheduler.CasbinSyncScheduler
-	CaptchaManager    *captchapkg.SlideManager
-	UserStatusCache   *auth.Cache
-	TokenBlacklist    domain.TokenBlacklist
-	Tokens            domain.TokenIssuer
-	Usecases          *Usecases
-	Version           string
+	Env                      *conf.Env
+	DB                       *ent.Client
+	Cacher                   cacher.Cacher
+	ApiEngine                *gin.Engine
+	FileStorage              storage.Store
+	SnapshotManager          authz.Manager
+	AuthorizationInitializer *AuthorizationInitializer
+	AuthorizationScheduler   *scheduler.AuthorizationSyncScheduler
+	CaptchaManager           *captchapkg.SlideManager
+	UserStatusCache          *auth.Cache
+	TokenBlacklist           domain.TokenBlacklist
+	Tokens                   domain.TokenIssuer
+	Usecases                 *Usecases
+	Version                  string
 }
 
 // App 初始化失败时释放已创建的资源，由调用方决定是否退出。
@@ -90,7 +90,7 @@ func App() (*Application, error) {
 		auth.DefaultTTL,
 	)
 
-	app.CasManager = casbin.NewCasManager()
+	app.SnapshotManager = authz.NewSnapshotManager()
 
 	app.TokenBlacklist = auth.NewTokenBlacklist(app.Cacher)
 
@@ -100,10 +100,10 @@ func App() (*Application, error) {
 	}
 	app.CaptchaManager = cm
 
-	app.CasbinInitializer = NewCasbinInitializer(repository.NewAuthorizationRepository(app.DB), app.CasManager)
+	app.AuthorizationInitializer = NewAuthorizationInitializer(repository.NewAuthorizationRepository(app.DB), app.SnapshotManager)
 
-	syncService := app.CasbinInitializer.GetSyncService()
-	app.CasbinScheduler = scheduler.NewCasbinSyncScheduler(
+	syncService := app.AuthorizationInitializer.GetSyncService()
+	app.AuthorizationScheduler = scheduler.NewAuthorizationSyncScheduler(
 		syncService,
 		time.Duration(app.Env.AuthzSyncPollIntervalSeconds)*time.Second,
 	)
@@ -138,8 +138,8 @@ func App() (*Application, error) {
 	return app, nil
 }
 func (app *Application) CloseDBConnection() {
-	if app.CasbinScheduler != nil {
-		app.CasbinScheduler.Stop()
+	if app.AuthorizationScheduler != nil {
+		app.AuthorizationScheduler.Stop()
 	}
 
 	if app.Cacher != nil {
@@ -151,7 +151,7 @@ func (app *Application) CloseDBConnection() {
 
 // registerAuthorizationGenerationHook 仅在事务提交后触发同步，避免构建未提交的快照。
 func (app *Application) registerAuthorizationGenerationHook() {
-	if app.CasbinScheduler == nil {
+	if app.AuthorizationScheduler == nil {
 		return
 	}
 
@@ -166,7 +166,7 @@ func (app *Application) registerAuthorizationGenerationHook() {
 			if err != nil {
 				return nil, err
 			}
-			afterCommit(m, app.CasbinScheduler.TriggerSync)
+			afterCommit(m, app.AuthorizationScheduler.TriggerSync)
 			return v, nil
 		})
 	})

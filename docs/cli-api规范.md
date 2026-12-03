@@ -137,7 +137,7 @@ for range ticker.C {
 | 原则 | 规则 |
 |------|------|
 | **最小权限** | CLI 权限 ≤ 登录用户权限，无超级 token |
-| **审计不可绕过** | CLI → REST API → Casbin → 业务 → 日志，不可短路 |
+| **审计不可绕过** | CLI → REST API → gorbac → 业务 → 日志，不可短路 |
 | **敏感信息不输出** | 错误信息不含 DB host/JWT key/凭证，统一模糊处理 |
 | **写操作走 Web** | CLI 定位为只读 + 自服务，破坏性写操作必须经 UI 确认 |
 
@@ -170,7 +170,7 @@ for range ticker.C {
 ## 相关文档
 
 - [CLI README](../cli/README.md) · [CLI Skill](../cli/skill/shadmin-cli/SKILL.md)
-- [API 路由](../api/route/) · [Casbin 权限](../internal/casbin/)
+- [API 路由](../api/route/) · [gorbac 权限](../internal/authz/)
 
 ---
 

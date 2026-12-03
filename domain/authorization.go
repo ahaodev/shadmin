@@ -1,6 +1,12 @@
 package domain
 
-import "context"
+import (
+	"context"
+	"errors"
+)
+
+// ErrAuthorizationUnavailable 表示授权快照不可用：调用方按拒绝处理，HTTP 层仅对本哨兵返回 503，其他检查错误返回 500。
+var ErrAuthorizationUnavailable = errors.New("authorization snapshot is unavailable")
 
 // PermissionChecker verifies the current authorization generation before evaluating access.
 type PermissionChecker interface {

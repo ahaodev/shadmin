@@ -104,7 +104,7 @@ once before failing with exit `4`.
   cached config as sensitive credentials.
 - The token file is written with mode `0600`; do not relax it.
 - Write operations are intentionally not implemented in the MVP. If you need
-  them, propose them on the backend first so the change runs through Casbin.
+  them, propose them on the backend first so the change runs through gorbac.
 
 ## AI agent integration
 

@@ -2,7 +2,6 @@ package domain
 
 import (
 	"context"
-	"strings"
 	"time"
 )
 
@@ -25,14 +24,6 @@ type ApiResourceKey struct {
 // GenerateApiResourceID 返回稳定的 METHOD:path 标识。
 func GenerateApiResourceID(method, path string) string {
 	return method + ":" + path
-}
-
-func ParseApiResourceID(id string) (method, path string) {
-	parts := strings.SplitN(id, ":", 2)
-	if len(parts) == 2 {
-		return parts[0], parts[1]
-	}
-	return "", ""
 }
 
 type ApiResourcePagedResult = PagedResult[*ApiResource]

@@ -1,4 +1,4 @@
-package casbin
+package authz
 
 import (
 	"context"
@@ -9,12 +9,12 @@ import (
 
 	"shadmin/domain"
 
-	"github.com/casbin/casbin/v3"
+	"github.com/mikespook/gorbac/v4"
 )
 
 const snapshotBuildAttempts = 3
 
-var errAuthorizationChanged = errors.New("authorization data changed while building casbin snapshot")
+var errAuthorizationChanged = errors.New("authorization data changed while building authorization snapshot")
 
 type SyncService struct {
 	source  domain.AuthorizationSource
@@ -31,7 +31,7 @@ func (s *SyncService) CheckPermission(ctx context.Context, userID, object, actio
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
 	if err := s.SyncIfChanged(ctx); err != nil {
-		return false, fmt.Errorf("%w: %w", ErrSnapshotStale, err)
+		return false, fmt.Errorf("%w: %w", domain.ErrAuthorizationUnavailable, err)
 	}
 	return s.manager.CheckPermission(userID, object, action)
 }
@@ -87,7 +87,7 @@ func (s *SyncService) rebuildLocked(ctx context.Context) error {
 			return err
 		}
 
-		enforcer, counts, err := s.buildEnforcer(ctx)
+		permissions, counts, err := s.buildPermissions(ctx)
 		if err != nil {
 			return err
 		}
@@ -100,8 +100,8 @@ func (s *SyncService) rebuildLocked(ctx context.Context) error {
 			continue
 		}
 
-		if err := s.manager.ReplaceSnapshot(enforcer, generation); err != nil {
-			return fmt.Errorf("publish casbin snapshot: %w", err)
+		if err := s.manager.ReplaceSnapshot(permissions, generation); err != nil {
+			return fmt.Errorf("publish authorization snapshot: %w", err)
 		}
 		publishedGeneration, err := s.currentGeneration(ctx)
 		if err != nil {
@@ -111,9 +111,9 @@ func (s *SyncService) rebuildLocked(ctx context.Context) error {
 			continue
 		}
 		if !s.manager.MarkSnapshotFresh(generation) {
-			return fmt.Errorf("casbin snapshot generation changed before publication completed")
+			return fmt.Errorf("authorization snapshot generation changed before publication completed")
 		}
-		slog.Info("Casbin snapshot published", "generation", generation, "users", counts.users,
+		slog.Info("Authorization snapshot published", "generation", generation, "users", counts.users,
 			"roles", counts.roles, "policies", counts.policies, "elapsed", time.Since(started))
 		return nil
 	}
@@ -130,22 +130,14 @@ type snapshotCounts struct {
 	policies int
 }
 
-func (s *SyncService) buildEnforcer(ctx context.Context) (*casbin.SyncedEnforcer, snapshotCounts, error) {
-	enforcer, err := newEnforcer()
-	if err != nil {
-		return nil, snapshotCounts{}, fmt.Errorf("create snapshot enforcer: %w", err)
-	}
-
+func (s *SyncService) buildPermissions(ctx context.Context) (*PermissionSet, snapshotCounts, error) {
+	permissions := newPermissionSet()
 	bindings, err := s.source.ActiveUserRoles(ctx)
 	if err != nil {
 		return nil, snapshotCounts{}, err
 	}
-	for _, b := range bindings {
-		for _, roleID := range b.RoleIDs {
-			if _, err := enforcer.AddRoleForUser(b.UserID, roleID); err != nil {
-				return nil, snapshotCounts{}, fmt.Errorf("add role %s for user %s: %w", roleID, b.UserID, err)
-			}
-		}
+	for _, binding := range bindings {
+		permissions.userRoles[binding.UserID] = append(permissions.userRoles[binding.UserID], binding.RoleIDs...)
 	}
 
 	roles, err := s.source.ActiveRoles(ctx)
@@ -155,15 +147,22 @@ func (s *SyncService) buildEnforcer(ctx context.Context) (*casbin.SyncedEnforcer
 
 	policyCount := 0
 	for _, r := range roles {
+		role := gorbac.NewRole(r.ID)
 		for _, rule := range desiredRolePolicies(r.Name, r.Resources) {
-			if _, err := enforcer.AddNamedPolicy("p", r.ID, rule.obj, rule.act); err != nil {
-				return nil, snapshotCounts{}, fmt.Errorf("add policy for role %s: %w", r.ID, err)
+			permission, err := newRoutePermission(rule)
+			if err != nil {
+				return nil, snapshotCounts{}, fmt.Errorf("build permission for role %s: %w", r.ID, err)
 			}
+			// gorbac 的 Role.Assign 不会失败，它只写入内部 map。
+			_ = role.Assign(permission)
 			policyCount++
+		}
+		if err := permissions.roles.Add(role); err != nil {
+			return nil, snapshotCounts{}, fmt.Errorf("add role %s: %w", r.ID, err)
 		}
 	}
 
-	return enforcer, snapshotCounts{users: len(bindings), roles: len(roles), policies: policyCount}, nil
+	return permissions, snapshotCounts{users: len(bindings), roles: len(roles), policies: policyCount}, nil
 }
 
 type policyRule struct {
@@ -173,7 +172,7 @@ type policyRule struct {
 
 // desiredRolePolicies 为 admin 授予通配权限，并排除公开 API。
 func desiredRolePolicies(roleName string, resources []domain.AuthorizedResource) []policyRule {
-	if roleName == "admin" {
+	if roleName == domain.RoleNameAdmin {
 		return []policyRule{{obj: "*", act: "*"}}
 	}
 

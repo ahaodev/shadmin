@@ -64,8 +64,8 @@ func start(app *bootstrap.Application) error {
 		return fmt.Errorf("default admin initialization failed: %w", err)
 	}
 
-	if err := bootstrap.InitCasbin(app); err != nil {
-		return fmt.Errorf("casbin initialization failed, aborting startup: %w", err)
+	if err := bootstrap.InitAuthorization(app); err != nil {
+		return fmt.Errorf("authorization initialization failed, aborting startup: %w", err)
 	}
 
 	return api.Run(app)

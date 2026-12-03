@@ -13,14 +13,14 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-`Gin` · `Ent ORM` · `Casbin` · `Shadcn UI` · `TanStack Router` · `Tailwind CSS`
+`Gin` · `Ent ORM` · `gorbac` · `Shadcn UI` · `TanStack Router` · `Tailwind CSS`
 
 </div>
 
 ## ✨ 特性
 
 - 🏗️ **整洁架构** — 领域驱动的分层设计（Controller → Usecase → Repository）
-- 🔐 **Casbin RBAC 权限管理** — 细粒度的基于角色的 API 和菜单访问控制
+- 🔐 **gorbac RBAC 权限管理** — 细粒度的基于角色的 API 和菜单访问控制
 - 🌗 **亮色 & 暗色主题** — 无缝切换，支持系统偏好检测
 - 📱 **响应式设计** — 适配桌面端、平板和移动端
 - 🔍 **全局搜索** — 快速导航菜单和资源

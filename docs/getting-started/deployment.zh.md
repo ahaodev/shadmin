@@ -123,7 +123,7 @@ DB_DSN=shadmin:password@tcp(database-host:3306)/shadmin?parseTime=true&loc=Local
 
 升级共用数据库的多个实例时，先启动一个实例完成迁移，再启动其他实例。
 
-每个系统请求先读取数据库授权 generation，再使用本地 Casbin 快照。generation 变化时重建快照，读取或重建失败返回 HTTP 503。因此，每个受保护系统请求会增加一次数据库读取。本地提交触发器和 `AUTHZ_SYNC_POLL_INTERVAL_SECONDS` 轮询仅负责快照预热与恢复，Redis 不会刷新其他实例的 Enforcer。
+每个系统请求先读取数据库授权 generation，再使用本地 gorbac 快照。generation 变化时重建快照，读取或重建失败返回 HTTP 503。因此，每个受保护系统请求会增加一次数据库读取。本地提交触发器和 `AUTHZ_SYNC_POLL_INTERVAL_SECONDS` 轮询仅负责快照预热与恢复，Redis 不分发授权快照。
 
 ## 反向代理与健康检查
 

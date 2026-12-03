@@ -9,7 +9,7 @@ import (
 
 	"shadmin/bootstrap"
 	"shadmin/domain"
-	"shadmin/internal/casbin"
+	"shadmin/internal/authz"
 	"shadmin/internal/conf"
 	"shadmin/internal/constants"
 
@@ -30,7 +30,7 @@ func TestAllSystemRoutesInheritAuthorization(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	app := &bootstrap.Application{
 		Env: &conf.Env{}, Usecases: &bootstrap.Usecases{},
-		CasbinInitializer: bootstrap.NewCasbinInitializer(routeAuthorizationSource{}, casbin.NewCasManager()),
+		AuthorizationInitializer: bootstrap.NewAuthorizationInitializer(routeAuthorizationSource{}, authz.NewSnapshotManager()),
 	}
 	router := gin.New()
 	group := router.Group("/api/v1")

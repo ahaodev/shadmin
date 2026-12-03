@@ -61,9 +61,9 @@ func (pr *ProtectedRoutes) setupDeviceAuthRoutes(group *gin.RouterGroup) {
 }
 
 func (pr *ProtectedRoutes) setupSystemRoutes(router *gin.RouterGroup, app *bootstrap.Application) {
-	casbinMiddleware := middleware.NewCasbinMiddleware(app.CasbinInitializer.GetSyncService())
+	authorizationMiddleware := middleware.NewAuthorizationMiddleware(app.AuthorizationInitializer.GetSyncService())
 	systemGroup := router.Group("/system")
-	systemGroup.Use(casbinMiddleware.CheckAPIPermission())
+	systemGroup.Use(authorizationMiddleware.CheckAPIPermission())
 
 	pr.setupUserManagement(systemGroup)
 	pr.setupRoleManagement(systemGroup)

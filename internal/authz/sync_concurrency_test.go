@@ -1,4 +1,4 @@
-package casbin
+package authz
 
 import (
 	"context"
@@ -30,11 +30,8 @@ func (s *delayedSource) Generation(ctx context.Context) (int64, error) {
 	}
 }
 func TestGenerationReadsOverlap(t *testing.T) {
-	e, err := newEnforcer()
-	if err != nil {
-		t.Fatal(err)
-	}
-	m := NewCasManager()
+	e := newPermissionSet()
+	m := NewSnapshotManager()
 	if err := m.ReplaceSnapshot(e, 0); err != nil {
 		t.Fatal(err)
 	}
@@ -66,7 +63,7 @@ func TestGenerationReadsOverlap(t *testing.T) {
 	}
 }
 func TestRebuildWaitIsCancelable(t *testing.T) {
-	s := NewSyncService(nil, NewCasManager())
+	s := NewSyncService(nil, NewSnapshotManager())
 	if err := s.lock(t.Context()); err != nil {
 		t.Fatal(err)
 	}

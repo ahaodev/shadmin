@@ -3,13 +3,13 @@ package scheduler
 import (
 	"context"
 	"log/slog"
-	"shadmin/internal/casbin"
+	"shadmin/internal/authz"
 	"sync"
 	"time"
 )
 
-type CasbinSyncScheduler struct {
-	syncService *casbin.SyncService
+type AuthorizationSyncScheduler struct {
+	syncService *authz.SyncService
 	interval    time.Duration
 	triggerChan chan struct{}
 	running     bool
@@ -18,11 +18,11 @@ type CasbinSyncScheduler struct {
 	mutex       sync.RWMutex
 }
 
-func NewCasbinSyncScheduler(syncService *casbin.SyncService, interval time.Duration) *CasbinSyncScheduler {
+func NewAuthorizationSyncScheduler(syncService *authz.SyncService, interval time.Duration) *AuthorizationSyncScheduler {
 	if interval <= 0 {
 		interval = time.Hour
 	}
-	return &CasbinSyncScheduler{
+	return &AuthorizationSyncScheduler{
 		syncService: syncService,
 		interval:    interval,
 		// 合并触发通知，避免阻塞提交 hook。
@@ -31,19 +31,19 @@ func NewCasbinSyncScheduler(syncService *casbin.SyncService, interval time.Durat
 }
 
 // TriggerSync 合并提交后的同步请求；轮询兜底遗漏通知与远端变更。
-func (s *CasbinSyncScheduler) TriggerSync() {
+func (s *AuthorizationSyncScheduler) TriggerSync() {
 	select {
 	case s.triggerChan <- struct{}{}:
 	default:
 	}
 }
 
-func (s *CasbinSyncScheduler) Start(ctx context.Context) {
+func (s *AuthorizationSyncScheduler) Start(ctx context.Context) {
 	s.mutex.Lock()
 	defer s.mutex.Unlock()
 
 	if s.running {
-		slog.Warn("Casbin同步调度器已经在运行")
+		slog.Warn("Authorization同步调度器已经在运行")
 		return
 	}
 
@@ -57,7 +57,7 @@ func (s *CasbinSyncScheduler) Start(ctx context.Context) {
 }
 
 // Stop 可重复或并发调用。
-func (s *CasbinSyncScheduler) Stop() {
+func (s *AuthorizationSyncScheduler) Stop() {
 	s.mutex.Lock()
 	if !s.running {
 		s.mutex.Unlock()
@@ -72,11 +72,11 @@ func (s *CasbinSyncScheduler) Stop() {
 	close(stopChan)
 	<-doneChan // 等待本次运行的 goroutine 真正退出
 
-	slog.Info("Casbin同步调度器已停止")
+	slog.Info("Authorization同步调度器已停止")
 }
 
 // run 使用 Start 传入的通道快照，避免读取可变字段。
-func (s *CasbinSyncScheduler) run(ctx context.Context, interval time.Duration, stop <-chan struct{}, done chan<- struct{}) {
+func (s *AuthorizationSyncScheduler) run(ctx context.Context, interval time.Duration, stop <-chan struct{}, done chan<- struct{}) {
 	defer close(done)
 
 	ticker := time.NewTicker(interval)
@@ -85,27 +85,27 @@ func (s *CasbinSyncScheduler) run(ctx context.Context, interval time.Duration, s
 	for {
 		select {
 		case <-stop:
-			slog.Info("收到停止信号，退出Casbin同步定时任务")
+			slog.Info("收到停止信号，退出Authorization同步定时任务")
 			return
 
 		case <-ctx.Done():
-			slog.Info("上下文已取消，退出Casbin同步定时任务")
+			slog.Info("上下文已取消，退出Authorization同步定时任务")
 			return
 
 		case <-ticker.C:
 			if err := s.performSync(ctx); err != nil {
-				slog.Error("Casbin generation sync failed", "error", err)
+				slog.Error("Authorization generation sync failed", "error", err)
 			}
 
 		case <-s.triggerChan:
 			if err := s.performSync(ctx); err != nil {
-				slog.Error("Casbin generation sync failed after trigger", "error", err)
+				slog.Error("Authorization generation sync failed after trigger", "error", err)
 			}
 		}
 	}
 }
 
-func (s *CasbinSyncScheduler) performSync(ctx context.Context) error {
+func (s *AuthorizationSyncScheduler) performSync(ctx context.Context) error {
 	syncCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
 

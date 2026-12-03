@@ -4,7 +4,7 @@ This overview explains where code lives and how requests, sessions and authoriza
 
 ## Boundaries and wiring
 
-The backend uses Gin for HTTP, Ent for persistence and Casbin for authorization. Domain contracts keep frameworks and infrastructure outside business logic.
+The backend uses Gin for HTTP, Ent for persistence and gorbac for authorization. Domain contracts keep frameworks and infrastructure outside business logic.
 
 ```mermaid
 flowchart LR
@@ -41,8 +41,8 @@ flowchart TD
     Request[Bearer request] --> JWT[Validate token and blacklist state]
     JWT --> Account[Check account state]
     Account --> Generation[Check shared authorization generation]
-    Generation --> Casbin[Evaluate local Casbin snapshot]
-    Casbin --> Controller --> Usecase --> Repository --> DB[(Database)]
+    Generation --> Authorization[Evaluate local gorbac snapshot]
+    Authorization --> Controller --> Usecase --> Repository --> DB[(Database)]
 ```
 
 The `/system` parent group mounts authorization once. Basic authenticated endpoints such as `/profile` and `/resources` sit outside that group; public routes are registered separately. See [protected.go](../../api/route/protected.go) and [public.go](../../api/route/public.go).
@@ -51,14 +51,14 @@ Controllers return the shared [response and pagination types](../../domain/respo
 
 ## Authorization and menus
 
-Ent user/role/menu/API resource relationships are authoritative. Each process builds a local Casbin snapshot from them:
+Ent user/role/menu/API resource relationships are authoritative. Each process builds a local gorbac snapshot from them:
 
 1. Startup scans Gin routes into API resources with stable `METHOD:/path` IDs.
 2. Menus and buttons bind those resources; roles receive menus and users receive roles.
 3. Authorization changes commit with an increment of the shared generation in the same transaction.
 4. Each system request reads that generation and rebuilds its snapshot if needed before evaluating access. Generation read or rebuild failures return HTTP 503.
 
-Local commit triggers and background polling warm and recover snapshots. Polling does not determine revocation latency; Redis does not distribute Casbin snapshots. Multi-instance requirements are covered in the [deployment guide](deployment.en.md#multiple-instances).
+Local commit triggers and background polling warm and recover snapshots. Polling does not determine revocation latency; Redis does not distribute gorbac snapshots. Multi-instance requirements are covered in the [deployment guide](deployment.en.md#multiple-instances).
 
 The frontend fetches menus and permission strings from `/api/v1/resources`. The sidebar renders that data, route guards check menu access, and `usePermission()` controls action visibility. API authorization remains enforced by the backend.
 

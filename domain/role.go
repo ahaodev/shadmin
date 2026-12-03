@@ -9,6 +9,7 @@ import (
 const (
 	RoleStatusActive   = StatusActive
 	RoleStatusInactive = StatusInactive
+	RoleNameAdmin      = "admin"
 	RoleNameViewer     = "viewer"
 )
 

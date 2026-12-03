@@ -36,8 +36,8 @@ Safe cleanup of Shadmin (Go/Gin/Ent backend, React 19 + TypeScript frontend, thi
 
 **Frozen contracts — cleanup must not change:**
 
-- API routes/paths. Casbin API resource IDs are deterministic (`METHOD:/api/v1/path`) and persisted in the `apiresource` table; renaming a route or path breaks role bindings.
-- Permission strings (`system:<resource>:<action>`) and Casbin middleware checks.
+- API routes/paths. API resource IDs are deterministic (`METHOD:/api/v1/path`) and persisted in the `apiresource` table; renaming a route or path breaks role bindings.
+- Permission strings (`system:<resource>:<action>`) and authorization middleware checks.
 - Response shape: `domain.Response{Code, Msg, Data}` with code `0` = success, `1` = error; `domain.PagedResult[T]` fields.
 - Layer separation (route → controller → usecase → repository). Similar-looking code across layers is architecture, not duplication.
 - Public CLI output contract (JSON by default, `--pretty`).

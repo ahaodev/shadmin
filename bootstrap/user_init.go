@@ -255,7 +255,7 @@ func needsDefaultAdminInitialization(ctx context.Context, client *ent.Client) (b
 		return true, nil
 	}
 	adminRole, err := client.Role.Query().Where(func(s *sql.Selector) {
-		s.Where(sql.EQ("name", "admin"))
+		s.Where(sql.EQ("name", domain.RoleNameAdmin))
 	}).First(ctx)
 	if err != nil {
 		if ent.IsNotFound(err) {
@@ -310,7 +310,7 @@ func initDefaultAdmin(app *Application, ctx context.Context) error {
 	}
 
 	adminRole, err := app.DB.Role.Create().
-		SetName("admin").
+		SetName(domain.RoleNameAdmin).
 		SetIsSystem(true).
 		SetStatus(constants.StatusActive).
 		Save(ctx)
@@ -341,11 +341,11 @@ func initDefaultAdmin(app *Application, ctx context.Context) error {
 
 func ensureAdminRole(client *ent.Client, ctx context.Context) (*ent.Role, error) {
 	adminRole, err := client.Role.Query().Where(func(s *sql.Selector) {
-		s.Where(sql.EQ("name", "admin"))
+		s.Where(sql.EQ("name", domain.RoleNameAdmin))
 	}).First(ctx)
 	if ent.IsNotFound(err) {
 		adminRole, err = client.Role.Create().
-			SetName("admin").
+			SetName(domain.RoleNameAdmin).
 			SetIsSystem(true).
 			SetStatus(constants.StatusActive).
 			Save(ctx)

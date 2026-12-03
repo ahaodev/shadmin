@@ -44,6 +44,7 @@ Contracts first; everything else implements them.
 | `SlideCaptchaManager`                                      | `internal/captcha`                                                                                    |
 | `InvitationMailer`                                         | `internal/mailer`                                                                                     |
 | `AuthorizationSource`, `UnitOfWork`                        | `repository`                                                                                          |
+| `PermissionChecker`                                        | `internal/authz` (wired in `bootstrap/authorization_init.go`)                                         |
 
 - Each method starts with `ctx, cancel := context.WithTimeout(ctx, u.contextTimeout); defer cancel()`.
 - Validation, defaults (`domain.StatusActive`), uniqueness and cross-entity rules live here.
@@ -69,7 +70,7 @@ g.GET("", c.List); g.POST("", c.Create)
 g.GET("/:id", c.Get); g.PUT("/:id", c.Update); g.DELETE("/:id", c.Delete)
 ```
 
-`public.go` holds unauthenticated routes. The `/system` parent group mounts Casbin once; all resource groups inherit it. Basic authenticated routes (`/profile`, `/resources`, `/auth/device/activate`) are registered outside that group. The permission middleware has no path-based bypass list.
+`public.go` holds unauthenticated routes. The `/system` parent group mounts the authorization middleware once; all resource groups inherit it. Basic authenticated routes (`/profile`, `/resources`, `/auth/device/activate`) are registered outside that group. The permission middleware has no path-based bypass list.
 
 ## Wiring
 
@@ -84,4 +85,4 @@ func (f *ControllerFactory) CreateResourceController() *controller.ResourceContr
 
 Config values come from `f.app.Env`.
 
-Casbin middleware calls `domain.PermissionChecker` with the request context. The sync service reads the shared generation before each check, rebuilding only when changed; it returns 403 on deny and 503 if generation reads or rebuilds fail. Authorization-affecting writes: see SKILL.md §5.
+The authorization middleware calls `domain.PermissionChecker` with the request context. The sync service reads the shared generation before each check, rebuilding only when changed; it returns 403 on deny and 503 if generation reads or rebuilds fail. Authorization-affecting writes: see SKILL.md §5.

@@ -1,4 +1,4 @@
-package casbin
+package authz
 
 import (
 	"context"
@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"shadmin/domain"
 	"shadmin/ent"
 	"shadmin/ent/role"
 	"shadmin/ent/user"
@@ -15,7 +16,7 @@ import (
 	_ "github.com/mattn/go-sqlite3"
 )
 
-func newSnapshotTestService(t *testing.T) (*ent.Client, *CasManager, *SyncService) {
+func newSnapshotTestService(t *testing.T) (*ent.Client, *SnapshotManager, *SyncService) {
 	t.Helper()
 
 	name := strings.NewReplacer("/", "_", " ", "_").Replace(t.Name())
@@ -33,7 +34,7 @@ func newSnapshotTestService(t *testing.T) (*ent.Client, *CasManager, *SyncServic
 		t.Fatalf("create authz state: %v", err)
 	}
 
-	manager := &CasManager{stale: true}
+	manager := &SnapshotManager{stale: true}
 	return client, manager, NewSyncService(repository.NewAuthorizationRepository(client), manager)
 }
 
@@ -102,7 +103,7 @@ func TestSyncFromDatabaseBuildsSnapshotFromEntRelations(t *testing.T) {
 		t.Fatalf("wrong method permission = %v, err = %v; want deny", allowed, err)
 	}
 	if allowed, err := manager.CheckPermission(userID, "/api/v1/health", "GET"); err != nil || allowed {
-		t.Fatalf("public resource policy = %v, err = %v; want no Casbin grant", allowed, err)
+		t.Fatalf("public resource policy = %v, err = %v; want no Authorization grant", allowed, err)
 	}
 
 	generation, ok := manager.CurrentGeneration()
@@ -205,7 +206,7 @@ func TestInstancesIndependentlyApplySharedGeneration(t *testing.T) {
 		t.Fatalf("initial first sync: %v", err)
 	}
 
-	secondManager := &CasManager{stale: true}
+	secondManager := &SnapshotManager{stale: true}
 	secondService := NewSyncService(repository.NewAuthorizationRepository(client), secondManager)
 	if err := secondService.SyncFromDatabase(ctx); err != nil {
 		t.Fatalf("initial second sync: %v", err)
@@ -239,7 +240,7 @@ func TestInstancesIndependentlyApplySharedGeneration(t *testing.T) {
 	if err := secondService.SyncIfChanged(ctx); err != nil {
 		t.Fatalf("sync second instance: %v", err)
 	}
-	for name, manager := range map[string]*CasManager{"first": firstManager, "second": secondManager} {
+	for name, manager := range map[string]*SnapshotManager{"first": firstManager, "second": secondManager} {
 		if allowed, err := manager.CheckPermission(bob.ID, "/api/v1/report", "GET"); err != nil || !allowed {
 			t.Fatalf("%s instance permission = %v, err = %v; want allow", name, allowed, err)
 		}
@@ -284,8 +285,8 @@ func TestSyncIfChangedFailsClosedWhenGenerationCannotBeRead(t *testing.T) {
 	if err := service.SyncIfChanged(ctx); err == nil {
 		t.Fatal("SyncIfChanged succeeded after the database client was closed")
 	}
-	if allowed, err := manager.CheckPermission(userID, "/api/v1/report", "GET"); allowed || !errors.Is(err, ErrSnapshotStale) {
-		t.Fatalf("CheckPermission after generation read failure = (%v, %v), want (false, ErrSnapshotStale)", allowed, err)
+	if allowed, err := manager.CheckPermission(userID, "/api/v1/report", "GET"); allowed || !errors.Is(err, domain.ErrAuthorizationUnavailable) {
+		t.Fatalf("CheckPermission after generation read failure = (%v, %v), want (false, domain.ErrAuthorizationUnavailable)", allowed, err)
 	}
 }
 
@@ -293,7 +294,7 @@ func TestPermissionCheckObservesRemoteRevocation(t *testing.T) {
 	client, firstManager, firstService := newSnapshotTestService(t)
 	userID := addSnapshotTestData(t, client)
 	ctx := context.Background()
-	secondManager := &CasManager{stale: true}
+	secondManager := &SnapshotManager{stale: true}
 	secondService := NewSyncService(repository.NewAuthorizationRepository(client), secondManager)
 	for _, service := range []*SyncService{firstService, secondService} {
 		if err := service.SyncFromDatabase(ctx); err != nil {
@@ -312,7 +313,7 @@ func TestPermissionCheckObservesRemoteRevocation(t *testing.T) {
 			t.Fatalf("revoked permission = %v, err = %v", allowed, err)
 		}
 	}
-	for _, manager := range []*CasManager{firstManager, secondManager} {
+	for _, manager := range []*SnapshotManager{firstManager, secondManager} {
 		if generation, ok := manager.CurrentGeneration(); !ok || generation != 1 {
 			t.Fatalf("generation = %d, loaded = %v", generation, ok)
 		}
@@ -329,7 +330,88 @@ func TestPermissionCheckFailsClosedOnDatabaseFailure(t *testing.T) {
 		t.Fatal(err)
 	}
 	allowed, err := service.CheckPermission(context.Background(), userID, "/api/v1/report", "GET")
-	if allowed || !errors.Is(err, ErrSnapshotStale) {
+	if allowed || !errors.Is(err, domain.ErrAuthorizationUnavailable) {
 		t.Fatalf("permission = %v, err = %v; want stale denial", allowed, err)
+	}
+}
+
+type fakeAuthorizationSource struct {
+	bindings []domain.UserRoleBinding
+	roles    []domain.AuthorizedRole
+}
+
+func (s fakeAuthorizationSource) Generation(context.Context) (int64, error) { return 0, nil }
+
+func (s fakeAuthorizationSource) ActiveUserRoles(context.Context) ([]domain.UserRoleBinding, error) {
+	return s.bindings, nil
+}
+
+func (s fakeAuthorizationSource) ActiveRoles(context.Context) ([]domain.AuthorizedRole, error) {
+	return s.roles, nil
+}
+
+func TestSyncFromDatabaseAccumulatesRoleBindingsPerUser(t *testing.T) {
+	source := fakeAuthorizationSource{
+		bindings: []domain.UserRoleBinding{
+			{UserID: "alice", RoleIDs: []string{"r-first"}},
+			{UserID: "alice", RoleIDs: []string{"r-second"}},
+		},
+		roles: []domain.AuthorizedRole{
+			{ID: "r-first", Name: "first", Resources: []domain.AuthorizedResource{{Method: "GET", Path: "/api/v1/first"}}},
+			{ID: "r-second", Name: "second", Resources: []domain.AuthorizedResource{{Method: "GET", Path: "/api/v1/second"}}},
+		},
+	}
+	manager := &SnapshotManager{stale: true}
+	service := NewSyncService(source, manager)
+
+	if err := service.SyncFromDatabase(context.Background()); err != nil {
+		t.Fatalf("SyncFromDatabase: %v", err)
+	}
+	// Both bindings must contribute: only the second one grants /api/v1/second.
+	assertPermission(t, manager, "alice", "/api/v1/first", "GET", true)
+	assertPermission(t, manager, "alice", "/api/v1/second", "GET", true)
+}
+
+func TestSyncFromDatabaseGrantsAdminWildcardByRoleName(t *testing.T) {
+	source := fakeAuthorizationSource{
+		bindings: []domain.UserRoleBinding{{UserID: "root", RoleIDs: []string{"r-1"}}},
+		roles:    []domain.AuthorizedRole{{ID: "r-1", Name: "admin"}},
+	}
+	manager := &SnapshotManager{stale: true}
+	service := NewSyncService(source, manager)
+
+	if err := service.SyncFromDatabase(context.Background()); err != nil {
+		t.Fatalf("SyncFromDatabase: %v", err)
+	}
+	assertPermission(t, manager, "root", "/api/v1/system/anything", "DELETE", true)
+}
+
+// changingGenerationSource 每次读取都返回新的代数，模拟并发提交下的持续变化。
+type changingGenerationSource struct {
+	fakeAuthorizationSource
+	reads int64
+}
+
+func (s *changingGenerationSource) Generation(context.Context) (int64, error) {
+	s.reads++
+	return s.reads, nil
+}
+
+func TestSyncFromDatabaseFailsClosedWhenGenerationKeepsChanging(t *testing.T) {
+	manager := &SnapshotManager{stale: true}
+	service := NewSyncService(&changingGenerationSource{}, manager)
+
+	if err := service.SyncFromDatabase(context.Background()); !errors.Is(err, errAuthorizationChanged) {
+		t.Fatalf("SyncFromDatabase error = %v, want errAuthorizationChanged", err)
+	}
+	if _, ok := manager.CurrentGeneration(); ok {
+		t.Fatal("snapshot was published despite the failed sync")
+	}
+	if manager.SnapshotFresh() {
+		t.Fatal("snapshot reported fresh despite the failed sync")
+	}
+	allowed, err := service.CheckPermission(context.Background(), "alice", "/api/v1/first", "GET")
+	if allowed || !errors.Is(err, domain.ErrAuthorizationUnavailable) {
+		t.Fatalf("CheckPermission = (%v, %v), want (false, domain.ErrAuthorizationUnavailable)", allowed, err)
 	}
 }
