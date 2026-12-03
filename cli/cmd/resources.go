@@ -127,7 +127,6 @@ func printObjects(list []any) {
 		fmt.Println(string(b))
 		return
 	}
-	// header
 	for i, h := range headers {
 		if i > 0 {
 			fmt.Print("  ")

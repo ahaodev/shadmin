@@ -26,7 +26,6 @@ func BindQueryParams(c *gin.Context) domain.QueryParams {
 	return params
 }
 
-// MustBindJSON 失败时写入 400 响应并返回 false。
 func MustBindJSON(c *gin.Context, obj any) bool {
 	if err := c.ShouldBindJSON(obj); err != nil {
 		c.JSON(http.StatusBadRequest, domain.RespError(err.Error()))
@@ -35,7 +34,6 @@ func MustBindJSON(c *gin.Context, obj any) bool {
 	return true
 }
 
-// MustBindQuery 失败时写入 400 响应并返回 false。
 func MustBindQuery(c *gin.Context, obj any) bool {
 	if err := c.ShouldBindQuery(obj); err != nil {
 		c.JSON(http.StatusBadRequest, domain.RespError(err.Error()))

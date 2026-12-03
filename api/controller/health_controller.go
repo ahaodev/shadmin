@@ -9,7 +9,7 @@ import (
 
 type HealthController struct{}
 
-// Health GoDoc
+// Health
 //
 //	@Summary		health check
 //	@Description	Returns service health status
