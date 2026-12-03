@@ -1,0 +1,22 @@
+name: Branch Direction
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  main-direction-guard:
+    name: main-direction-guard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Block refactor/mini as a merge source
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          if [ "$HEAD_REF" = "refactor/mini" ]; then
+            echo "::error::refactor/mini only receives changes from main; it must never be merged into main."
+            exit 1
+          fi
