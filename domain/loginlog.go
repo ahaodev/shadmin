@@ -26,8 +26,8 @@ type CreateLoginLogRequest struct {
 	Browser       string `json:"browser,omitempty"`
 	OS            string `json:"os,omitempty"`
 	Device        string `json:"device,omitempty"`
-	Status        string `json:"status" binding:"required"` // success, failed
-	Source        string `json:"source,omitempty"`          // shadmin / provider 名
+	Status        string `json:"status" binding:"required"`
+	Source        string `json:"source,omitempty"`
 	FailureReason string `json:"failure_reason,omitempty"`
 }
 

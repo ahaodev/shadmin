@@ -10,7 +10,6 @@ import (
 	"strings"
 )
 
-// Config 本地 CLI 配置
 type Config struct {
 	ServerURL    string
 	AccessToken  string
@@ -20,7 +19,6 @@ type Config struct {
 	envOverridden map[string]bool
 }
 
-// Path 返回配置文件路径
 // 优先使用 SHADMIN_CONFIG；默认使用 cli/.env（在 cli 目录运行时使用当前 .env）。
 func Path() (string, error) {
 	if p := os.Getenv("SHADMIN_CONFIG"); p != "" {
@@ -178,7 +176,6 @@ func writeEnv(b *strings.Builder, key string, value string) {
 	fmt.Fprintf(b, "%s=%s\n", key, value)
 }
 
-// Clear 删除配置中的令牌字段并写回
 func Clear() error {
 	c, err := Load()
 	if err != nil {

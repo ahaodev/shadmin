@@ -6,7 +6,6 @@ import (
 	"os"
 )
 
-// Format 输出格式
 type Format string
 
 const (
@@ -14,7 +13,6 @@ const (
 	FormatPretty Format = "pretty"
 )
 
-// Writer 输出写入器
 type Writer struct {
 	Out    io.Writer
 	Format Format

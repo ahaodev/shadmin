@@ -1,4 +1,3 @@
-// Export all service APIs
 export * from './authApi'
 export * from './menuApi'
 export * from './resourceApi'

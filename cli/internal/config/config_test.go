@@ -22,7 +22,6 @@ func TestSaveLoadRoundTrip(t *testing.T) {
 		t.Fatalf("save: %v", err)
 	}
 
-	// 文件权限 0600
 	info, err := os.Stat(p)
 	if err != nil {
 		t.Fatalf("stat: %v", err)

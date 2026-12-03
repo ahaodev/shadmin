@@ -47,7 +47,6 @@ func (c *Client) PollDeviceToken(ctx context.Context, clientID, deviceCode strin
 	return &data, nil
 }
 
-// Logout 调用 /auth/logout
 func (c *Client) Logout(ctx context.Context) error {
 	body := map[string]string{}
 	if c.cfg != nil && c.cfg.RefreshToken != "" {
@@ -56,7 +55,6 @@ func (c *Client) Logout(ctx context.Context) error {
 	return c.Do(ctx, "POST", "/api/v1/auth/logout", nil, body, nil)
 }
 
-// Profile 调用 /profile，返回原始 data
 func (c *Client) Profile(ctx context.Context) (json.RawMessage, error) {
 	var raw json.RawMessage
 	if err := c.Do(ctx, "GET", "/api/v1/profile", nil, nil, &raw); err != nil {
@@ -65,7 +63,6 @@ func (c *Client) Profile(ctx context.Context) (json.RawMessage, error) {
 	return raw, nil
 }
 
-// ListParams 通用列表参数
 type ListParams struct {
 	Page     int
 	PageSize int
@@ -90,7 +87,6 @@ func (p ListParams) toValues() url.Values {
 	return v
 }
 
-// GetJSON 通用 GET，返回 raw data
 func (c *Client) GetJSON(ctx context.Context, path string, params ListParams) (json.RawMessage, error) {
 	var raw json.RawMessage
 	if err := c.Do(ctx, "GET", path, params.toValues(), nil, &raw); err != nil {

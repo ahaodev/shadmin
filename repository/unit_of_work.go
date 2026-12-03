@@ -22,7 +22,6 @@ func (u *entUnitOfWork) Do(ctx context.Context, fn func(txCtx context.Context) e
 	})
 }
 
-// clientFromContext 优先使用 ctx 中的事务。
 func clientFromContext(ctx context.Context, fallback *ent.Client) *ent.Client {
 	if tx := ent.TxFromContext(ctx); tx != nil {
 		return tx.Client()

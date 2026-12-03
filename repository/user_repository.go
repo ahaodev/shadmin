@@ -295,7 +295,6 @@ func (ur *entUserRepository) update(ctx context.Context, u *domain.User, roleIDs
 			}
 		}
 
-		// 空邮箱写 NULL。
 		if u.Email == "" {
 			updateQuery = updateQuery.ClearEmail()
 		} else {

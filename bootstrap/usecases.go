@@ -24,7 +24,6 @@ type Usecases struct {
 	LoginLog       domain.LoginLogUseCase
 }
 
-// newUsecases 在基础设施就绪后统一装配 repository → usecase。
 func newUsecases(app *Application) *Usecases {
 	env := app.Env
 	db := app.DB

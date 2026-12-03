@@ -21,7 +21,6 @@ type ApiResourceKey struct {
 	Path   string `json:"path"`
 }
 
-// GenerateApiResourceID 返回稳定的 METHOD:path 标识。
 func GenerateApiResourceID(method, path string) string {
 	return method + ":" + path
 }
