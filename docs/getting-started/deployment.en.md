@@ -155,7 +155,7 @@ This endpoint reports that the HTTP service is responding; it does not test data
 Build the frontend and generate Ent as described in the [README](../../README.md#-get-running), then build from the repository root:
 
 ```bash
-CGO_ENABLED=1 go build -o shadmin .
+go build -o shadmin .
 ```
 
 On the target host, place `.env` in the working directory, grant the service user write access to the configured data and log directories, and start `./shadmin` under your process supervisor. The binary embeds the frontend and Swagger and needs its runtime libraries and persistent data. Apply the same migration, backup and proxy steps as for Docker.

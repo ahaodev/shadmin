@@ -33,7 +33,7 @@
 
 ### 环境要求
 
-- Go：使用 [go.mod](go.mod) 声明的版本；SQLite 需要 C 编译器（`CGO_ENABLED=1`）。
+- Go：使用 [go.mod](go.mod) 声明的版本。
 - Node.js 和 pnpm：见 [frontend/package.json](frontend/package.json) 的 `engines` 和固定的 `packageManager` 版本。
 
 ### 运行

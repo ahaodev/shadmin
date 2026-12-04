@@ -14,19 +14,21 @@ import (
 	"shadmin/domain"
 	"shadmin/ent"
 	"shadmin/ent/role"
-
-	_ "github.com/mattn/go-sqlite3"
+	"shadmin/internal/entdb"
 )
 
 func newAuthorizationStateTestClient(t *testing.T) *ent.Client {
 	t.Helper()
-	name := strings.NewReplacer("/", "_", " ", "_").Replace(t.Name())
-	driver, dsn := "sqlite3", fmt.Sprintf("file:%s?mode=memory&cache=shared&_fk=1", name)
+	var client *ent.Client
+	var err error
 	if external := os.Getenv("SHADMIN_TEST_DB_DSN"); external != "" {
-		driver, dsn = os.Getenv("SHADMIN_TEST_DB_DRIVER"), external
-		resetTestDatabase(t, driver, dsn)
+		driver := os.Getenv("SHADMIN_TEST_DB_DRIVER")
+		resetTestDatabase(t, driver, external)
+		client, err = ent.Open(driver, external)
+	} else {
+		name := strings.NewReplacer("/", "_", " ", "_").Replace(t.Name())
+		client, err = entdb.OpenSQLiteClient(fmt.Sprintf("file:%s?mode=memory&cache=shared&_fk=1", name))
 	}
-	client, err := ent.Open(driver, dsn)
 	if err != nil {
 		t.Fatalf("open test database: %v", err)
 	}

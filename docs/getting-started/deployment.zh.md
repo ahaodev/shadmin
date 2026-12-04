@@ -155,7 +155,7 @@ curl --fail http://127.0.0.1:55667/api/v1/health
 按 [README](../../README.zh.md#-跑起来) 构建前端并生成 Ent 后，在仓库根目录执行：
 
 ```bash
-CGO_ENABLED=1 go build -o shadmin .
+go build -o shadmin .
 ```
 
 在目标主机的工作目录放置 `.env`，赋予服务用户所配置数据与日志目录的写权限，再通过进程管理器启动 `./shadmin`。二进制嵌入了前端和 Swagger，但仍需要运行时库和持久化数据。迁移、备份和反向代理步骤与 Docker 部署一致。

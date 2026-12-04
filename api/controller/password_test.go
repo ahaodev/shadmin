@@ -11,13 +11,12 @@ import (
 	"time"
 
 	"shadmin/domain"
-	"shadmin/ent"
 	"shadmin/internal/constants"
+	"shadmin/internal/entdb"
 	"shadmin/repository"
 	"shadmin/usecase"
 
 	"github.com/gin-gonic/gin"
-	_ "github.com/mattn/go-sqlite3"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -44,7 +43,7 @@ func TestPasswordEndpointsEnforceByteLimits(t *testing.T) {
 		} {
 			t.Run(operation+"/"+test.name, func(t *testing.T) {
 				ctx := context.Background()
-				client, err := ent.Open("sqlite3", "file:"+strings.ReplaceAll(t.Name(), "/", "_")+"?mode=memory&cache=shared&_fk=1")
+				client, err := entdb.OpenSQLiteClient("file:" + strings.ReplaceAll(t.Name(), "/", "_") + "?mode=memory&cache=shared&_fk=1")
 				if err != nil {
 					t.Fatal(err)
 				}
