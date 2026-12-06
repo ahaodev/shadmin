@@ -11,16 +11,15 @@ import (
 	"shadmin/ent"
 	"shadmin/ent/role"
 	"shadmin/ent/user"
+	"shadmin/internal/entdb"
 	"shadmin/repository"
-
-	_ "github.com/mattn/go-sqlite3"
 )
 
 func newSnapshotTestService(t *testing.T) (*ent.Client, *SnapshotManager, *SyncService) {
 	t.Helper()
 
 	name := strings.NewReplacer("/", "_", " ", "_").Replace(t.Name())
-	client, err := ent.Open("sqlite3", fmt.Sprintf("file:%s?mode=memory&cache=shared&_fk=1", name))
+	client, err := entdb.OpenSQLiteClient(fmt.Sprintf("file:%s?mode=memory&cache=shared&_fk=1", name))
 	if err != nil {
 		t.Fatalf("open test database: %v", err)
 	}

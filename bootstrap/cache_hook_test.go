@@ -10,6 +10,7 @@ import (
 
 	"shadmin/ent"
 	"shadmin/internal/auth"
+	"shadmin/internal/entdb"
 
 	cacher "github.com/ahaodev/go-cache"
 )
@@ -18,7 +19,7 @@ func newTestEntClient(t *testing.T) *ent.Client {
 	t.Helper()
 
 	name := strings.NewReplacer("/", "_", " ", "_").Replace(t.Name())
-	client, err := ent.Open("sqlite3", fmt.Sprintf("file:%s?mode=memory&cache=shared&_fk=1", name))
+	client, err := entdb.OpenSQLiteClient(fmt.Sprintf("file:%s?mode=memory&cache=shared&_fk=1", name))
 	if err != nil {
 		t.Fatalf("open ent client: %v", err)
 	}

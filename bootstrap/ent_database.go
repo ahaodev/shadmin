@@ -8,12 +8,12 @@ import (
 	"path/filepath"
 	"shadmin/ent"
 	"shadmin/internal/conf"
+	"shadmin/internal/entdb"
 	"shadmin/repository"
 	"strings"
 
 	_ "github.com/go-sql-driver/mysql"
 	_ "github.com/lib/pq"
-	_ "github.com/mattn/go-sqlite3"
 )
 
 func NewEntDatabase(env *conf.Env) (*ent.Client, error) {
@@ -84,9 +84,11 @@ func connectSQLite() (*ent.Client, error) {
 	}
 
 	// WAL 减少读写互阻；IMMEDIATE 串行化写事务，避免并发升级写锁失败。
-	dsn := fmt.Sprintf("file:%s?_fk=1&_journal_mode=WAL&_busy_timeout=5000&_txlock=immediate", dbPath)
+	// NORMAL 与旧驱动一致（mattn 默认 synchronous=NORMAL），避免每次提交都 fsync WAL。
+	// _time_format=sqlite 沿用既有数据文件的时间写法，保证升级后时间列的排序与比较一致。
+	dsn := fmt.Sprintf("file:%s?_fk=1&_journal_mode=WAL&_busy_timeout=5000&_txlock=immediate&_synchronous=NORMAL&_time_format=sqlite", dbPath)
 	slog.Info("connecting to sqlite database")
-	return ent.Open("sqlite3", dsn)
+	return entdb.OpenSQLiteClient(dsn)
 }
 
 func connectPostgreSQL(env *conf.Env) (*ent.Client, error) {

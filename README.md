@@ -33,7 +33,7 @@ English · [简体中文](./README.zh.md)
 
 ### Prerequisites
 
-- Go: use the version declared in [go.mod](go.mod); SQLite requires a C compiler (`CGO_ENABLED=1`).
+- Go: use the version declared in [go.mod](go.mod).
 - Node.js and pnpm: see `engines` and the pinned `packageManager` in [frontend/package.json](frontend/package.json).
 
 ### Run

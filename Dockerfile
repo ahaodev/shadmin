@@ -18,7 +18,7 @@ COPY --from=build_frontend /app/frontend/dist /app/frontend/dist
 RUN go install github.com/swaggo/swag/cmd/swag@v1.16.6
 RUN go generate ./...
 
-RUN CGO_ENABLED=1 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w -X main.version=rolling" -o shadmin-runner
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w -X main.version=rolling" -o shadmin-runner
 
 #-----------------upx shadmin-runner -----------------
 FROM backplane/upx:20261109 AS compressor
@@ -26,7 +26,7 @@ WORKDIR /app
 COPY --from=builder_go /app/shadmin-runner .
 RUN upx --best --lzma shadmin-runner
 
-#-------------------runner on debian (sqlite)--------------------------
+#-------------------runner on debian--------------------------
 FROM debian:trixie-slim AS runner
 WORKDIR /app
 COPY --from=compressor /app/shadmin-runner .

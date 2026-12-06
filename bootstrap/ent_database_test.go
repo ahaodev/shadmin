@@ -2,13 +2,13 @@ package bootstrap
 
 import (
 	"bytes"
-	"database/sql"
 	"log/slog"
 	"strings"
 	"testing"
 
 	"shadmin/ent"
 	"shadmin/internal/conf"
+	"shadmin/internal/entdb"
 )
 
 func TestAdditiveMigrationPreservesLegacyData(t *testing.T) {
@@ -17,7 +17,7 @@ func TestAdditiveMigrationPreservesLegacyData(t *testing.T) {
 	if err := MigrateDatabase(env); err != nil {
 		t.Fatal(err)
 	}
-	db, err := sql.Open("sqlite3", "./.database/data.db")
+	db, err := entdb.OpenSQLiteDB("./.database/data.db")
 	if err != nil {
 		t.Fatal(err)
 	}
