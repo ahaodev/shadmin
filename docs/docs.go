@@ -3511,7 +3511,6 @@ const docTemplate = `{
             ],
             "properties": {
                 "code": {
-                    "description": "唯一标识",
                     "type": "string"
                 },
                 "name": {
