@@ -8,7 +8,7 @@ COPY frontend/ ./
 RUN pnpm run build
 
 # ---------------------build go--------------------
-FROM golang:1.27.3-trixie AS builder_go
+FROM golang:1.27.5-trixie AS builder_go
 # TARGETARCH 由 BuildKit 按 --platform 注入；非 BuildKit 构建回退到构建镜像自身架构，
 # 与下面的 runner 阶段保持一致。
 ARG TARGETARCH
