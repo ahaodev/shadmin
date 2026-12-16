@@ -50,7 +50,7 @@
 - Sidebar groups expand for the active path and flatten nested links when collapsed.
 - Enforced an 8-character/72-byte password policy on user create/update, password change, invitation acceptance and production admin seeding.
 - Login-log lists default to 10 rows per page, and department updates verify the new parent exists.
-- Upgraded to Go 1.27.3 and refreshed frontend dependencies.
+- Upgraded to Go 1.27.5 and refreshed frontend dependencies.
 
 ### Fixed
 
