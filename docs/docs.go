@@ -3816,7 +3816,6 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "code": {
-                    "description": "唯一标识",
                     "type": "string"
                 },
                 "created_at": {

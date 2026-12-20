@@ -19,7 +19,7 @@ var (
 
 type DictType struct {
 	ID        string    `json:"id"`
-	Code      string    `json:"code"` // 唯一标识
+	Code      string    `json:"code"`
 	Name      string    `json:"name"`
 	Status    string    `json:"status"` // active, inactive
 	Remark    string    `json:"remark,omitempty"`

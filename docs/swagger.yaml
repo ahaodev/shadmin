@@ -306,7 +306,6 @@ definitions:
   domain.DictType:
     properties:
       code:
-        description: 唯一标识
         type: string
       created_at:
         type: string
