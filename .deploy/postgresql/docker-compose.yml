@@ -23,7 +23,7 @@ services:
         condition: service_healthy
 
   postgres:
-    image: postgres:18.3
+    image: postgres:19.0-trixie
     container_name: shadmin-postgres
     restart: unless-stopped
     environment:
