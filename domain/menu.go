@@ -87,31 +87,9 @@ type MenuTreeNode struct {
 	Children     []MenuTreeNode `json:"children,omitempty"`
 }
 
-type AssignMenuRoleRequest struct {
-	MenuID string   `json:"menu_id" binding:"required"`
-	Roles  []string `json:"roles" binding:"required"`
-}
-
-type RemoveMenuRoleRequest struct {
-	MenuID string   `json:"menu_id" binding:"required"`
-	Roles  []string `json:"roles" binding:"required"`
-}
-
 // MenuQueryParams 不分页，返回全部匹配项。
 type MenuQueryParams struct {
 	Keyword string `form:"keyword"` // 模糊匹配 name/path
-}
-
-type MenuItem struct {
-	ID            string `json:"id"`
-	Name          string `json:"name"`
-	Path          string `json:"path"`
-	Icon          string `json:"icon"`
-	Component     string `json:"component"`
-	Sort          int    `json:"sort"`
-	Visible       bool   `json:"visible"`
-	RequiresAuth  bool   `json:"requiresAuth"`
-	RequiresAdmin bool   `json:"requiresAdmin"`
 }
 
 const (
