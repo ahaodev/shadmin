@@ -16,11 +16,6 @@ type ApiResource struct {
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
-type ApiResourceKey struct {
-	Method string `json:"method"`
-	Path   string `json:"path"`
-}
-
 func GenerateApiResourceID(method, path string) string {
 	return method + ":" + path
 }

@@ -46,11 +46,6 @@ type UpdateRoleRequest struct {
 	MenuIDs  []string `json:"menu_ids,omitempty"`
 }
 
-type RoleFilters struct {
-	Status string `json:"status,omitempty"`
-	Name   string `json:"name,omitempty"`
-}
-
 type RoleUseCase interface {
 	Create(ctx context.Context, request *CreateRoleRequest) error
 	Fetch(ctx context.Context) ([]*Role, error)

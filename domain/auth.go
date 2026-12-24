@@ -59,11 +59,9 @@ type TokenClaims struct {
 
 type TokenIssuer interface {
 	IssuePair(user *User) (*LoginResponse, error)
-	// IssuePairWithIdentity 设置 sub 为 provider:providerSubject。
 	IssuePairWithIdentity(user *User, provider, providerSubject string) (*LoginResponse, error)
 	ParseAccessClaims(token string) (*TokenClaims, error)
 	ParseRefreshClaims(token string) (*TokenClaims, error)
-	// ok=false 表示令牌不可用或无 exp。
 	ExtractAccessJTI(token string) (jti string, expiresAt time.Time, ok bool)
 	ExtractRefreshJTI(token string) (jti string, expiresAt time.Time, ok bool)
 }
